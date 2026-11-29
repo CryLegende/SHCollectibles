@@ -15,7 +15,7 @@ trouve:
     - ""
     - "&7&l« &d&lSH &8&l» &fVous avez trouvé un collectible &#FF9A2BCookie &7(&a{trouves}&8/&#FF9A2B{total}&7)"
     - ""
-  son: "minecraft:entity.firework_rocket.launch;1;1.8"
+  son: "minecraft:entity.player.levelup;0.5;1"
   effets:
     objets:
       matieres:
@@ -37,7 +37,7 @@ complet:
     - ""
     - "&7&l« &d&lSH &8&l» &fVous avez trouvé tous les &#FF9A2BCookies &f!"
     - ""
-  son: "minecraft:entity.player.levelup;1;0.5"
+  son: "minecraft:ui.toast.challenge_complete;0.5;1"
   commandes:
     - "minecraft:give {joueur} minecraft:golden_apple 1"
 
