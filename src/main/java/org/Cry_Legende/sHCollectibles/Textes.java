@@ -34,6 +34,11 @@ final class Textes {
         return replace(file.getString(key), replacements);
     }
 
+    /** Place dans un classement : 1er, puis 2e, 3e... */
+    static String rang(int place) {
+        return place == 1 ? "1er" : place + "e";
+    }
+
     static String replace(String text, String... replacements) {
         if (text == null) {
             return "";

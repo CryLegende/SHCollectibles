@@ -42,6 +42,8 @@ Utilisé sur : **Opale**, **lobby**.
 
 MariaDB, une ligne par trouvaille (`shcollectibles_trouvailles`), par collection complète (`shcollectibles_completes`) par joueur (`shcollectibles_joueurs`, son pseudo) et par collection suivie dans la journée (`shcollectibles_suivies`). Plusieurs serveurs partagent la base sous leur nom (`serveur`). Les trouvailles d'un joueur sont lues avant son entrée en jeu et écrites aussitôt, hors du fil principal.
 
+Quand un joueur trouve la dernière tête d'une collection, il lit après le message « complet » de la collection « Vous êtes le 12e joueur à la finir. » (« 1er » pour le premier). Le nombre est lu en base juste après l'écriture de sa collection complète, hors du fil principal, puis envoyé sur le fil principal ; il compte les joueurs de ce serveur qui l'ont finie, lui compris. Le texte est `chat.rang-completion` de `messages.yml` (vide : aucune ligne).
+
 Un collectible retiré d'une collection reste compté à ceux qui l'avaient trouvé, sans jamais faire croire que tout est trouvé.
 
 `/shcollectibles import <dossier players>` (console) reprend les trouvailles de TheSearch, en une seule transaction ; une ligne déjà présente n'est pas touchée. Les identifiants des collections et les numéros des collectibles doivent être les mêmes.

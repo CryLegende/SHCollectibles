@@ -145,7 +145,16 @@ final class Recherche implements Listener {
         if (last) {
             d.completed().add(c.id());
             plugin.joueurs().addCompletion(c.id());
-            plugin.joueurs().io("Collection complète de " + p.getName(), () -> plugin.store().complete(id, c.id()));
+            plugin.joueurs().io("Collection complète de " + p.getName(), () -> {
+                plugin.store().complete(id, c.id());
+                // Combien l'ont finie, lui compris : lu en base juste après l'écriture, dit au joueur sur le fil principal
+                int rank = plugin.store().completionCount(c.id());
+                plugin.sync(() -> {
+                    if (p.isOnline() && rank > 0) {
+                        plugin.messages().send(p, "rang-completion", "couleur", c.color(), "rang", Textes.rang(rank), "nom", c.coloredName());
+                    }
+                });
+            });
         }
         effets.play(p, c, item, last ? c.complete() : c.actionsFor(item), c.shown(d.read(c.id()), last));
         plugin.detecteur().onFind(p);

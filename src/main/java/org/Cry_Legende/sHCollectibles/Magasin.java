@@ -154,6 +154,18 @@ final class Magasin {
         }
     }
 
+    /** Joueurs qui ont complété cette collection, celui qui vient de le faire compris. */
+    int completionCount(String collection) throws SQLException {
+        try (Connection c = source.getConnection(); PreparedStatement ps = c.prepareStatement(
+                "SELECT COUNT(*) FROM shcollectibles_completes WHERE serveur = ? AND collection = ?")) {
+            ps.setString(1, server);
+            ps.setString(2, collection);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
     /** Collection suivie au détecteur ce jour-là. */
     void track(UUID id, LocalDate day, String collection) throws SQLException {
         try (Connection c = source.getConnection(); PreparedStatement ps = c.prepareStatement(

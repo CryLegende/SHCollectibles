@@ -14,6 +14,9 @@ chat:
   # Clic sur une tête
   deja-trouve: "&7&l« &e&lSH &8&l» &7Vous avez déjà trouvé ce collectible !"
   deja-complete: "&7&l« &e&lSH &8&l» &7Votre collection {nom} &7est déjà &ecomplète&7."
+  # Dernière tête d'une collection, juste après le message « complet » de la collection. {rang} : 1er, 2e... selon le nombre de
+  # joueurs qui l'ont finie, lui compris (table shcollectibles_completes). {couleur} : couleur de la collection
+  rang-completion: "&7&l« {couleur}&lSH &8&l» &7Vous êtes le {couleur}{rang} &7joueur à la finir."
   anciennete: "&7&l« &c&lSH &8&l» &7Vous n'avez pas assez d'ancienneté &8(/playtime) &7pour compléter les collections."
   mode-refuse: "&7&l« &c&lSH &8&l» &7Vous ne pouvez rien ramasser dans ce &cmode de jeu&7."
   fermee: "&7&l« &c&lSH &8&l» &7La collection {nom} &7est &cfermée&7."
