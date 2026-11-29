@@ -26,11 +26,18 @@ import org.joml.Vector3f;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Consumer;
 
-/** Joue les actions d'une trouvaille. Les effets ne sont montrés qu'au joueur et ne sont jamais sauvegardés. */
+/**
+ * Joue les actions d'une trouvaille. Les effets ne sont montrés qu'au joueur. L'hologramme et les objets n'existent que
+ * chez lui : envoyés par paquets ({@link Paquets}), le serveur n'a aucune entité à faire vivre ; de vraies entités
+ * (jamais sauvegardées) seulement si le serveur n'a pas les classes attendues, et pour le feu d'artifice.
+ */
 final class Effets implements Listener {
 
     /** Laisse au client le temps de voir l'objet avant de l'animer. */
@@ -38,9 +45,14 @@ final class Effets implements Listener {
 
     private final SHCollectibles plugin;
     private final Set<Entity> shown = ConcurrentHashMap.newKeySet();
+    /** Null : vraies entités. */
+    private final Paquets paquets;
+    /** Entités envoyées par paquets et pas encore retirées : numéro → joueur qui les voit. */
+    private final Map<Integer, UUID> envoyees = new ConcurrentHashMap<>();
 
     Effets(SHCollectibles plugin) {
         this.plugin = plugin;
+        this.paquets = Paquets.charger(plugin.getLogger());
     }
 
     void play(Player p, Collection c, Collection.Item item, Actions a, int found) {
@@ -86,9 +98,7 @@ final class Effets implements Listener {
             text = text.append(i == 0 ? Component.empty() : Component.newline()).append(Textes.forPlayer(p, h.lines().get(i), r));
         }
         Component all = text;
-        TextDisplay e = at.getWorld().spawn(at.clone().add(0, h.height(), 0), TextDisplay.class, d -> {
-            d.setPersistent(false);
-            d.setVisibleByDefault(false);
+        TextDisplay e = create(at.clone().add(0, h.height(), 0), TextDisplay.class, d -> {
             d.setBillboard(Display.Billboard.CENTER);
             d.setShadowed(true);
             d.setBrightness(new Display.Brightness(15, 15));
@@ -113,27 +123,29 @@ final class Effets implements Listener {
             Vector3f end = new Vector3f((float) Math.cos(angle) * far, -0.4f, (float) Math.sin(angle) * far);
             Vector3f top = new Vector3f(end.x * 0.55f, it.top() * (0.55f + rnd.nextFloat() * 0.45f), end.z * 0.55f);
             Quaternionf turn = new Quaternionf().rotateY((float) angle);
-            ItemDisplay e = at.getWorld().spawn(at.clone().add(0, it.height(), 0), ItemDisplay.class, d -> {
-                d.setPersistent(false);
-                d.setVisibleByDefault(false);
+            ItemDisplay e = create(at.clone().add(0, it.height(), 0), ItemDisplay.class, d -> {
                 d.setItemStack(new ItemStack(m));
                 d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.GROUND);
                 d.setBrightness(new Display.Brightness(15, 15));
                 d.setTransformation(transformation(new Vector3f(), turn, it.size()));
             });
             show(p, e, FIRST + it.rise() + it.fall());
-            glide(e, top, turn, it.size() * 2, it.rise(), FIRST);
-            glide(e, end, turn, it.size(), it.fall(), FIRST + it.rise());
+            glide(p, e, top, turn, it.size() * 2, it.rise(), FIRST);
+            glide(p, e, end, turn, it.size(), it.fall(), FIRST + it.rise());
             sound(p, it.sound(), at);
         }, 0L, it.delay());
     }
 
-    private void glide(ItemDisplay e, Vector3f to, Quaternionf turn, float size, int duration, long after) {
+    private void glide(Player p, ItemDisplay e, Vector3f to, Quaternionf turn, float size, int duration, long after) {
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (e.isValid()) {
-                e.setInterpolationDelay(0);
-                e.setInterpolationDuration(duration);
-                e.setTransformation(transformation(to, turn, size));
+            if (paquets == null ? !e.isValid() : !envoyees.containsKey(e.getEntityId())) {
+                return;
+            }
+            e.setInterpolationDelay(0);
+            e.setInterpolationDuration(duration);
+            e.setTransformation(transformation(to, turn, size));
+            if (paquets != null) {
+                paquets.envoie(p, paquets.changements(e));
             }
         }, after);
     }
@@ -169,12 +181,37 @@ final class Effets implements Listener {
         }
     }
 
+    /** Entité d'un effet, réglée par {@code setup} : créée sans être ajoutée au monde, ou vraie entité invisible aux autres. */
+    private <T extends Entity> T create(Location at, Class<T> type, Consumer<T> setup) {
+        if (paquets == null) {
+            return at.getWorld().spawn(at, type, d -> {
+                d.setPersistent(false);
+                d.setVisibleByDefault(false);
+                setup.accept(d);
+            });
+        }
+        T e = at.getWorld().createEntity(at, type);
+        setup.accept(e);
+        return e;
+    }
+
     private void show(Player p, Entity e, long ticks) {
-        shown.add(e);
-        p.showEntity(plugin, e);
+        if (paquets == null) {
+            shown.add(e);
+            p.showEntity(plugin, e);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                shown.remove(e);
+                e.remove();
+            }, ticks);
+            return;
+        }
+        int id = e.getEntityId();
+        envoyees.put(id, p.getUniqueId());
+        paquets.envoie(p, paquets.apparition(e));
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            shown.remove(e);
-            e.remove();
+            if (envoyees.remove(id) != null) {
+                paquets.envoie(p, paquets.disparition(id));
+            }
         }, ticks);
     }
 
@@ -183,6 +220,15 @@ final class Effets implements Listener {
             e.remove();
         }
         shown.clear();
+        if (paquets != null) {
+            for (Map.Entry<Integer, UUID> e : Map.copyOf(envoyees).entrySet()) {
+                Player p = Bukkit.getPlayer(e.getValue());
+                if (p != null) {
+                    paquets.envoie(p, paquets.disparition(e.getKey()));
+                }
+            }
+            envoyees.clear();
+        }
     }
 
     private static Duration ticks(int n) {

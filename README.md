@@ -17,7 +17,7 @@
 | Partie | Effet |
 |---|---|
 | Trouvailles | Un clic droit sur une tête la compte et donne la récompense de la collection (textes, son, effets, commandes) ; la dernière donne celle de fin à la place. La récompense n'est donnée que si la base n'avait pas déjà la trouvaille : jamais deux fois, même après un arrêt brutal. |
-| Effets | Objets qui jaillissent, hologramme et feu d'artifice, montrés au seul joueur concerné et jamais sauvegardés. |
+| Effets | Objets qui jaillissent, hologramme et feu d'artifice, montrés au seul joueur concerné et jamais sauvegardés. Les objets et l'hologramme n'existent que chez lui (envoyés par paquets, aucune entité sur le serveur). |
 | Particules | Un point de couleur sur les têtes proches, montré seulement aux joueurs qui ne les ont pas encore. |
 | Protection | Une tête de collection ne se casse pas, même par un administrateur (`/shcollectibles remove` d'abord). |
 | Détecteur | `/detecteur <collection>` guide vers le collectible restant dont le chemin à pied est le plus court. |
