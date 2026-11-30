@@ -35,15 +35,13 @@
 #   /shcollectibles map rebuild                                 Relit le monde (après des travaux au spawn).
 #   /shcollectibles map check                                   Chemin de chaque collectible depuis le départ : longueur,
 #                                                               chutes, sauts, et ceux qui ne sont pas atteints à pied.
-#   /shcollectibles import <dossier players>                    Console : reprend les trouvailles de TheSearch. Une ligne
-#                                                               déjà enregistrée n'est pas touchée.
 #
 # Permissions :
 #   shcollectibles.detecteur             Se servir du détecteur.
 #   shcollectibles.detecteur.illimite    Pas de limite par jour.
 #   shcollectibles.admin                 Toutes les sous-commandes de /shcollectibles.
 #   shcollectibles.admin.<sous-commande> reload, list, info, add, remove, step, tp, give, reset, limit, enable, disable,
-#                                        zones, map, import.
+#                                        zones, map.
 #   La permission exigée pour une collection est réglée par « permission » plus bas.
 #
 # Placeholders (<c> = identifiant de la collection, <z> = identifiant de la zone) :
@@ -90,7 +88,7 @@
 #   Textes et commandes : {joueur} {trouves} {total} {restants}, et les placeholders PlaceholderAPI.
 #
 # Un reload valide tous les fichiers avant de les appliquer : si l'un est invalide, rien ne change et le message le
-# nomme. Demandent un redémarrage : serveur, base-de-donnees, alias-placeholders.
+# nomme. Demandent un redémarrage : serveur, base-de-donnees.
 #
 # ======================================================================== #
 
@@ -112,9 +110,6 @@ permission: "shcollectibles.collection.{collection}"
 modes-refuses:
   - SPECTATOR
   - ADVENTURE
-
-# Autre nom accepté pour les placeholders (%autre_total_found_objects_<c>%…). Vide = aucun.
-alias-placeholders: ""
 
 # Distance de visée de /shcollectibles add et remove, en blocs.
 admin-portee: 6

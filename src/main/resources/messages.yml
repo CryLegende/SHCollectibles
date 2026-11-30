@@ -43,7 +43,6 @@ chat:
 
   # Administration
   joueurs-seulement: "&7&l« &c&lSH &8&l» &7Commande réservée aux joueurs."
-  console-seulement: "&7&l« &c&lSH &8&l» &7Commande réservée à la console."
   permission: "&7&l« &c&lSH &8&l» &7Vous n'avez pas la permission."
   utilisation: "&7&l« &e&lSH &8&l» &7Tapez &e{commandes}&7."
   joueur-inconnu: "&7&l« &c&lSH &8&l» &7Joueur &c{joueur} &7introuvable ou pas connecté."
@@ -68,7 +67,6 @@ chat:
   remis-a-zero: "&7&l« &a&lSH &8&l» &7Trouvailles effacées, joueur &a{joueur}&7, collection &a{collection} &8({n} lignes)"
   ouverte: "&7&l« &a&lSH &8&l» &7Collection &a{collection} &7ouverte."
   refermee: "&7&l« &a&lSH &8&l» &7Collection &a{collection} &7fermée."
-  reprise: "&7&l« &a&lSH &8&l» &7Reprise de &a{joueurs} &7joueurs, &a{trouvailles} &7trouvailles et &a{completes} &7collections complètes lues &8(en base {base-trouvailles} et {base-completes})"
   zone: "&7&l« &e&lSH &8&l» &7Zone &e{zone}&7, &e{total} &7collectible(s)"
   zone-collectible: "&7&l« &e&lSH &8&l» &e{collection} {numero} &7en &e{lieu}"
   carte: "&7&l« &e&lSH &8&l» &7Carte de &e{monde}&7, &e{cases} &7cases et &e{chemins} &7chemins, faite en &e{secondes} s"

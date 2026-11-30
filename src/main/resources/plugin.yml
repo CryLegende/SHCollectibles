@@ -3,7 +3,7 @@ version: '${project.version}'
 main: org.Cry_Legende.sHCollectibles.SHCollectibles
 api-version: '1.20'
 author: Cry_Legende
-description: Collections de têtes à trouver, récompenses, et détecteur qui guide vers la prochaine.
+description: Collections de têtes cachées dans le monde, récompenses, et un détecteur qui guide vers la prochaine.
 depend:
   - PlaceholderAPI
 # Chargés par Paper dans le classloader du plugin : HikariCP doit voir le driver MariaDB,
@@ -18,7 +18,7 @@ commands:
     usage: /<command> [collection]
   shcollectibles:
     description: Administration des collections.
-    usage: /<command> <reload|list|info|add|remove|step|tp|give|reset|limit|enable|disable|zones|map|import> ...
+    usage: /<command> <reload|list|info|add|remove|step|tp|give|reset|limit|enable|disable|zones|map> ...
 
 permissions:
   shcollectibles.detecteur:
@@ -45,7 +45,6 @@ permissions:
       shcollectibles.admin.disable: true
       shcollectibles.admin.zones: true
       shcollectibles.admin.map: true
-      shcollectibles.admin.import: true
   shcollectibles.admin.reload:
     description: Recharger la configuration et les collections.
     default: op
@@ -87,7 +86,4 @@ permissions:
     default: op
   shcollectibles.admin.map:
     description: Voir, refaire ou vérifier la carte des chemins.
-    default: op
-  shcollectibles.admin.import:
-    description: Reprendre les trouvailles d'un dossier de joueurs TheSearch.
     default: op

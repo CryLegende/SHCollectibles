@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Set;
 
 /** config.yml, zones.yml et collections/, lus une fois par chargement ; tout est immuable ensuite. */
-record Reglages(String server, Db db, Set<GameMode> refusedModes, String alias, double particleDistance, int particleTicks, int orbitSteps,
+record Reglages(String server, Db db, Set<GameMode> refusedModes, double particleDistance, int particleTicks, int orbitSteps,
                 double particleSize, String otherWorldCommand, Limite limit, double near, double far, double margin, double teleport, Approx approx, Fouille search, Choix.Rules rules,
                 Actions.Son noise, int noiseTicks, double noiseReach, int adminReach, int headCheckSeconds, Guidage guidage, Zones zones,
                 Map<String, Collection> collections) {
@@ -75,7 +75,7 @@ record Reglages(String server, Db db, Set<GameMode> refusedModes, String alias, 
         return new Reglages(server,
                 new Db(b.getString("hote", "127.0.0.1"), b.getInt("port", 3306), b.getString("base", "minecraft"),
                         b.getString("utilisateur", ""), b.getString("mot-de-passe", ""), Math.max(1, b.getInt("connexions", 3))),
-                modes, c.getString("alias-placeholders", "").trim(), positive(p, "distance", 20), Math.max(1, p.getInt("intervalle-ticks", 5)),
+                modes, positive(p, "distance", 20), Math.max(1, p.getInt("intervalle-ticks", 5)),
                 Math.max(1, p.getInt("orbite-pas", 10)), Math.max(0.1, positive(p, "taille", 1)),
                 d.getString("commande-autre-monde", "").trim(), new Limite(Math.max(0, lim.getInt("par-jour", 1)), hour,
                         Math.max(0, lim.getInt("collectibles-par-jour", 0))),

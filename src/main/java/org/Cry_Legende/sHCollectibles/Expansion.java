@@ -6,20 +6,18 @@ import org.bukkit.entity.Player;
 import java.time.LocalDateTime;
 import java.util.Set;
 
-/** Placeholders, sous le nom du plugin et sous l'alias de config.yml (reprise d'un autre plugin). */
+/** Placeholders %shcollectibles_...%. */
 final class Expansion extends PlaceholderExpansion {
 
     private final SHCollectibles plugin;
-    private final String identifier;
 
-    Expansion(SHCollectibles plugin, String identifier) {
+    Expansion(SHCollectibles plugin) {
         this.plugin = plugin;
-        this.identifier = identifier;
     }
 
     @Override
     public String getIdentifier() {
-        return identifier;
+        return "shcollectibles";
     }
 
     @Override

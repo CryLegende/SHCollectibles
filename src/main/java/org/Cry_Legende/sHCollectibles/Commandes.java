@@ -5,11 +5,9 @@ import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
-import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -38,7 +36,6 @@ final class Commandes implements TabExecutor {
         ADMIN.put("disable", "<collection>");
         ADMIN.put("zones", "[zone]");
         ADMIN.put("map", "[rebuild|check]");
-        ADMIN.put("import", "<dossier players>");
     }
 
     private final SHCollectibles plugin;
@@ -103,7 +100,6 @@ final class Commandes implements TabExecutor {
             case "enable", "disable" -> args.length == 2 && open(sender, args[1], sub.equals("enable"));
             case "zones" -> zones(sender, args);
             case "map" -> map(sender, args);
-            case "import" -> args.length == 2 && importPlayers(sender, args[1]);
             default -> false;
         };
     }
@@ -419,27 +415,6 @@ final class Commandes implements TabExecutor {
         return n < 0 ? "-" : Integer.toString(n);
     }
 
-    private boolean importPlayers(CommandSender sender, String path) {
-        if (!(sender instanceof ConsoleCommandSender)) {
-            plugin.messages().send(sender, "console-seulement");
-            return true;
-        }
-        plugin.joueurs().io("Reprise de " + path, () -> {
-            ImportTheSearch.Result r = ImportTheSearch.read(new File(path));
-            plugin.store().importAll(r.players());
-            int finds = plugin.store().finds().values().stream().mapToInt(Integer::intValue).sum();
-            int done = plugin.store().completions().values().stream().mapToInt(Integer::intValue).sum();
-            plugin.sync(() -> {
-                plugin.joueurs().loadAll();
-                plugin.joueurs().refreshCompletions();
-                plugin.messages().send(sender, "reprise", "joueurs", Integer.toString(r.players().size()),
-                        "trouvailles", Integer.toString(r.finds()), "completes", Integer.toString(r.completed()),
-                        "base-trouvailles", Integer.toString(finds), "base-completes", Integer.toString(done));
-            });
-        });
-        return true;
-    }
-
     private static boolean allowed(CommandSender sender, String sub) {
         return sender.hasPermission("shcollectibles.admin." + sub);
     }
@@ -481,7 +456,7 @@ final class Commandes implements TabExecutor {
             for (String id : plugin.settings().zones().items().keySet()) {
                 add(out, id, args[1]);
             }
-        } else if (args.length == (playerFirst ? 3 : 2) && !sub.equals("import") && !sub.equals("info") && !sub.equals("limit") && !sub.equals("reload")
+        } else if (args.length == (playerFirst ? 3 : 2) && !sub.equals("info") && !sub.equals("limit") && !sub.equals("reload")
                 && !sub.equals("remove")) {
             for (String id : plugin.settings().collections().keySet()) {
                 add(out, id, args[args.length - 1]);

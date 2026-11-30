@@ -95,10 +95,7 @@ public final class SHCollectibles extends JavaPlugin {
             command.setExecutor(commands);
             command.setTabCompleter(commands);
         }
-        expansions.add(new Expansion(this, "shcollectibles"));
-        if (!settings.alias().isEmpty() && !settings.alias().equalsIgnoreCase("shcollectibles")) {
-            expansions.add(new Expansion(this, settings.alias()));
-        }
+        expansions.add(new Expansion(this));
         expansions.forEach(Expansion::register);
         joueurs.refreshCompletions();
         joueurs.loadAll();
