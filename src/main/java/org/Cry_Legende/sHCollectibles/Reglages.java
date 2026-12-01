@@ -63,9 +63,9 @@ record Reglages(String server, Db db, Set<GameMode> refusedModes, double particl
         Set<GameMode> modes = EnumSet.noneOf(GameMode.class);
         for (String m : c.getStringList("modes-refuses")) {
             try {
-                modes.add(GameMode.valueOf(m.toUpperCase(Locale.ROOT)));
+                modes.add(GameMode.valueOf(m.trim().toUpperCase(Locale.ROOT)));
             } catch (IllegalArgumentException e) {
-                throw new IllegalArgumentException("modes-refuses : mode de jeu inconnu « " + m + " »");
+                SHCollectibles.avertir("config.yml, modes-refuses : mode de jeu inconnu « " + m + " », ignoré");
             }
         }
         String server = c.getString("serveur", "").trim();

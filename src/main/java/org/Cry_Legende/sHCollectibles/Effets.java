@@ -46,7 +46,8 @@ final class Effets implements Listener {
     private final SHCollectibles plugin;
     private final Set<Entity> shown = ConcurrentHashMap.newKeySet();
     /** Null : vraies entités. */
-    private final Paquets paquets;
+    /** Envoi par paquets ; null sans lui (classes du serveur introuvables, ou envoi en échec) : de vraies entités. */
+    private volatile Paquets paquets;
     /** Entités envoyées par paquets et pas encore retirées : numéro → joueur qui les voit. */
     private final Map<Integer, UUID> envoyees = new ConcurrentHashMap<>();
 
@@ -144,9 +145,7 @@ final class Effets implements Listener {
             e.setInterpolationDelay(0);
             e.setInterpolationDuration(duration);
             e.setTransformation(transformation(to, turn, size));
-            if (paquets != null) {
-                paquets.envoie(p, paquets.changements(e));
-            }
+            envoyer(p, pq -> pq.changements(e));
         }, after);
     }
 
@@ -207,12 +206,31 @@ final class Effets implements Listener {
         }
         int id = e.getEntityId();
         envoyees.put(id, p.getUniqueId());
-        paquets.envoie(p, paquets.apparition(e));
+        envoyer(p, pq -> pq.apparition(e));
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (envoyees.remove(id) != null) {
-                paquets.envoie(p, paquets.disparition(id));
+                envoyer(p, pq -> pq.disparition(id));
             }
         }, ticks);
+    }
+
+    /**
+     * Envoie le paquet que fabrique {@code paquet}. À la première erreur (serveur mis à jour dont les classes ont changé),
+     * une ligne dans la console et l'envoi par paquets s'arrête : les effets suivants prennent de vraies entités.
+     */
+    private void envoyer(Player p, java.util.function.Function<Paquets, Object> paquet) {
+        Paquets pq = paquets;
+        if (pq == null) {
+            return;
+        }
+        try {
+            pq.envoie(p, paquet.apply(pq));
+        } catch (RuntimeException | LinkageError ex) {
+            if (paquets != null) {
+                paquets = null;
+                plugin.getLogger().warning("Effets par paquets indisponibles sur ce serveur (" + ex + ") : les effets utilisent de vraies entités.");
+            }
+        }
     }
 
     void clear() {
@@ -224,11 +242,11 @@ final class Effets implements Listener {
             for (Map.Entry<Integer, UUID> e : Map.copyOf(envoyees).entrySet()) {
                 Player p = Bukkit.getPlayer(e.getValue());
                 if (p != null) {
-                    paquets.envoie(p, paquets.disparition(e.getKey()));
+                    envoyer(p, pq -> pq.disparition(e.getKey()));
                 }
             }
-            envoyees.clear();
         }
+        envoyees.clear();
     }
 
     private static Duration ticks(int n) {

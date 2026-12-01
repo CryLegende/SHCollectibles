@@ -55,6 +55,8 @@ chat:
   info-detecteur-arrete: "&7&l« &e&lSH &8&l» &7Détecteur de &e{joueur} &7arrêté."
   info-limite: "&7&l« &e&lSH &8&l» &7Suivies aujourd'hui par &e{joueur}&7, {liste}"
   info-guides: "&7&l« &e&lSH &8&l» &7Collectibles guidés aujourd'hui pour &e{joueur}&7, &e{n}&7/&e{collectibles} &8({liste})"
+  # Entre deux collections de {liste} (limite, info-limite)
+  liste-separateur: "&7, "
   limite-rendue: "&7&l« &a&lSH &8&l» &7Limite du jour rendue à &a{joueur}&7."
   viser: "&7&l« &c&lSH &8&l» &7Visez la &ctête &7de plus près."
   deja-collectible: "&7&l« &c&lSH &8&l» &7Cette tête est déjà &c{collection} {numero}&7."

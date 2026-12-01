@@ -158,8 +158,12 @@ record Guidage(boolean enabled, int startDelaySeconds, int margin, int marginBel
     private static Set<Material> materials(ConfigurationSection c, String key) {
         Set<Material> out = EnumSet.noneOf(Material.class);
         for (String name : c.getStringList(key)) {
-            Material m = Material.matchMaterial(name);
-            if (m == null || !m.isBlock()) {
+            Material m = NomsJeu.materiau(name, null, null);
+            if (m == null) {
+                SHCollectibles.avertir("config.yml, guidage.carte." + key + " : bloc inconnu « " + name + " », ignoré");
+                continue;
+            }
+            if (!m.isBlock()) {
                 throw new IllegalArgumentException("guidage.carte." + key + " : bloc inconnu « " + name + " »");
             }
             out.add(m);

@@ -53,17 +53,19 @@ record Fouille(boolean enabled, double afterLeap, int fadeIn, int stay, int fade
 
     private static BossBar.Color color(String name, String where) {
         try {
-            return BossBar.Color.valueOf(name.toUpperCase(Locale.ROOT));
+            return BossBar.Color.valueOf(name.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException(where + ".couleur : couleur de barre inconnue « " + name + " »");
+            SHCollectibles.avertir("config.yml, " + where + ".couleur : couleur de barre inconnue « " + name + " », BLUE à la place");
+            return BossBar.Color.BLUE;
         }
     }
 
     private static BossBar.Overlay overlay(String name) {
         try {
-            return BossBar.Overlay.valueOf(name.toUpperCase(Locale.ROOT));
+            return BossBar.Overlay.valueOf(name.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("detecteur.fouille.barre.style : style inconnu « " + name + " »");
+            SHCollectibles.avertir("config.yml, detecteur.fouille.barre.style : style inconnu « " + name + " », NOTCHED_6 à la place");
+            return BossBar.Overlay.NOTCHED_6;
         }
     }
 

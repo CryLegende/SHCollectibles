@@ -41,7 +41,7 @@ final class Recherche implements Listener {
             for (Collection.Item item : c.items().values()) {
                 Lieu l = item.place();
                 out.computeIfAbsent(l.world(), k -> new HashMap<>())
-                        .put(Block.getBlockKey((int) Math.floor(l.x()), (int) Math.floor(l.y()), (int) Math.floor(l.z())), new Found(c, item));
+                        .put(cle((int) Math.floor(l.x()), (int) Math.floor(l.y()), (int) Math.floor(l.z())), new Found(c, item));
             }
         }
         places = out;
@@ -49,7 +49,12 @@ final class Recherche implements Listener {
 
     Found at(Block b) {
         Map<Long, Found> world = places.get(b.getWorld().getName());
-        return world == null ? null : world.get(b.getBlockKey());
+        return world == null ? null : world.get(cle(b.getX(), b.getY(), b.getZ()));
+    }
+
+    /** Clé d'un bloc dans la table des têtes : x et z sur 27 bits, y au-dessus. */
+    private static long cle(int x, int y, int z) {
+        return ((long) x & 0x7FFFFFF) | (((long) z & 0x7FFFFFF) << 27) | ((long) y << 54);
     }
 
     /** Un événement annulé compte aussi : les têtes sont dans des régions où l'interaction est refusée. */

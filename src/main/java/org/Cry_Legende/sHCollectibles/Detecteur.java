@@ -227,7 +227,7 @@ final class Detecteur implements Listener {
     }
 
     String names(Set<String> ids) {
-        return String.join("&7, ", ids.stream().sorted().map(id -> {
+        return String.join(plugin.messages().text("chat.liste-separateur"), ids.stream().sorted().map(id -> {
             Collection c = plugin.settings().find(id);
             return c == null ? id : c.coloredName();
         }).toList());

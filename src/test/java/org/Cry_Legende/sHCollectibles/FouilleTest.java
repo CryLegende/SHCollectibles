@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHCollectibles;
 
+import net.kyori.adventure.bossbar.BossBar;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -44,9 +45,10 @@ class FouilleTest {
         Fouille f = read("fouille:\n  niveaux:\n    b: {distance: 5, couleur: RED}\n    a: {distance: 100}\n");
         assertEquals("a", f.levels().get(0).id());
         assertEquals(1, f.level(3, -1));
-        assertThrows(IllegalArgumentException.class, () -> read("fouille:\n  niveaux:\n    a: {couleur: marron}\n"));
+        // couleur ou style inconnus : un avertissement, la valeur par défaut à la place
+        assertEquals(BossBar.Color.BLUE, read("fouille:\n  niveaux:\n    a: {couleur: marron}\n").levels().get(0).color());
         assertThrows(IllegalArgumentException.class, () -> read("fouille:\n  niveaux:\n    a: {remplissage: 2}\n"));
-        assertThrows(IllegalArgumentException.class, () -> read("fouille:\n  barre: {style: RONDE}\n"));
+        assertEquals(BossBar.Overlay.NOTCHED_6, read("fouille:\n  barre: {style: RONDE}\n").overlay());
         assertTrue(read("fouille: {actif: false}").levels().size() == 3);
     }
 }

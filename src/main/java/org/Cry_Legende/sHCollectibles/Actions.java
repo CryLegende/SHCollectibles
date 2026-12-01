@@ -64,14 +64,24 @@ record Actions(List<String> chat, String title, String subtitle, int fadeIn, int
             return null;
         }
         List<Material> materials = new ArrayList<>();
+        boolean unknown = false;
         for (String name : s.getStringList("matieres")) {
-            Material m = Material.matchMaterial(name);
-            if (m == null || !m.isItem()) {
+            Material m = NomsJeu.materiau(name, null, null);
+            if (m == null) {
+                // renommé par une mise à jour de Minecraft, ou faute de frappe : l'effet garde les autres objets
+                SHCollectibles.avertir(where + ".matieres : objet inconnu « " + name + " », ignoré");
+                unknown = true;
+                continue;
+            }
+            if (!m.isItem()) {
                 throw new IllegalArgumentException(where + ".matieres : objet inconnu « " + name + " »");
             }
             materials.add(m);
         }
         if (materials.isEmpty()) {
+            if (unknown) {
+                return null;
+            }
             throw new IllegalArgumentException(where + ".matieres : liste vide");
         }
         return new Items(List.copyOf(materials), Math.max(1, Math.min(64, s.getInt("nombre", 20))), Math.max(1, s.getInt("delai", 1)),
@@ -93,9 +103,10 @@ record Actions(List<String> chat, String title, String subtitle, int fadeIn, int
         }
         FireworkEffect.Type type;
         try {
-            type = FireworkEffect.Type.valueOf(s.getString("forme", "BALL").toUpperCase(Locale.ROOT));
+            type = FireworkEffect.Type.valueOf(s.getString("forme", "BALL").trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException ex) {
-            throw new IllegalArgumentException(where + ".forme : forme inconnue « " + s.getString("forme") + " »");
+            SHCollectibles.avertir(where + ".forme : forme inconnue « " + s.getString("forme") + " », BALL à la place");
+            type = FireworkEffect.Type.BALL;
         }
         List<Color> colors = colors(s.getStringList("couleurs"), where + ".couleurs");
         if (colors.isEmpty()) {

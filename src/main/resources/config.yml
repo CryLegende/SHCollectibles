@@ -138,7 +138,7 @@ detecteur:
   # chercher et trouver les autres.
   limite:
     par-jour: 1
-    collectibles-par-jour: 3
+    collectibles-par-jour: 0
     heure: 0
 
   # Distances en blocs à marcher.
@@ -158,7 +158,7 @@ detecteur:
   # change rien). La zone de fouille, la barre et le bruit restent mesurés au vrai collectible. ecart 0 = la flèche mène pile
   # au collectible. Chaque point garde un chemin en mémoire (environ 0,3 Mo pour une carte de 100 000 cases).
   approximation:
-    ecart: 5
+    ecart: 0
     ecart-min: 3
     hauteur: 4
     marche-max: 12
@@ -344,7 +344,7 @@ guidage:
       taille: 1.0
       cercle: 0.9
       # Couleur (#RRGGBB) ; vide = celle de la collection.
-      couleur: "#FFD83D"
+      couleur: ""
 
   # Trace au sol, montrée à ce joueur seulement : blocs du chemin dessinés, ticks entre deux passages, taille et hauteur
   # des points, distance du joueur au premier point.

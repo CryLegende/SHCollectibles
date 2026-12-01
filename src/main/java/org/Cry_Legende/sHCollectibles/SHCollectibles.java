@@ -5,14 +5,12 @@ import com.zaxxer.hikari.HikariDataSource;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -21,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.logging.Logger;
 
 /** Collections de têtes à trouver : trouvailles, récompenses, particules et détecteur vers la prochaine. */
 public final class SHCollectibles extends JavaPlugin {
@@ -37,9 +36,12 @@ public final class SHCollectibles extends JavaPlugin {
     private Cartes cartes;
     private final List<BukkitTask> periodic = new ArrayList<>();
     private final List<Expansion> expansions = new ArrayList<>();
+    /** Console du plugin pour les avertissements de lecture ; null sans serveur (tests). */
+    private static volatile Logger journal;
 
     @Override
     public void onEnable() {
+        journal = getLogger();
         declarerPermissions();
         saveDefaultConfig();
         if (!new File(getDataFolder(), "messages.yml").exists()) {
@@ -177,7 +179,12 @@ public final class SHCollectibles extends JavaPlugin {
         }
     }
 
+    /**
+     * Lit config.yml, collections/ et zones.yml. config.yml reçoit d'abord les options nouvelles du jar (jamais ses niveaux
+     * de fouille, liens et raccourcis d'exemple), puis il est relu tel quel.
+     */
     private Reglages readSettings() {
+        charger("config.yml", "detecteur.fouille.niveaux", "guidage.liens", "guidage.raccourcis");
         YamlConfiguration config = load(new File(getDataFolder(), "config.yml"));
         String permission = Reglages.defaultPermission(config);
         Map<String, Collection> collections = new LinkedHashMap<>();
@@ -216,13 +223,28 @@ public final class SHCollectibles extends JavaPlugin {
         return file;
     }
 
+    /** messages.yml, complété des textes nouveaux du jar, le jar en valeurs par défaut. */
     private YamlConfiguration loadMessages() {
-        YamlConfiguration file = load(new File(getDataFolder(), "messages.yml"));
-        InputStream defaults = getResource("messages.yml");
-        if (defaults != null) {
-            file.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(defaults, StandardCharsets.UTF_8)));
+        return charger("messages.yml");
+    }
+
+    private YamlConfiguration charger(String nom, String... contenus) {
+        try {
+            return FichierConfig.charger(this, nom, contenus);
+        } catch (InvalidConfigurationException e) {
+            Throwable cause = e.getCause() != null ? e.getCause() : e;
+            throw new IllegalArgumentException(nom + " illisible, " + cause.getMessage());
+        } catch (Exception e) {
+            throw new IllegalArgumentException(nom + " illisible, " + e.getMessage());
         }
-        return file;
+    }
+
+    /** Un nom inconnu dans un fichier (objet, bloc, mode de jeu...) : une ligne dans la console, l'entrée est ignorée. */
+    static void avertir(String message) {
+        Logger j = journal;
+        if (j != null) {
+            j.warning(message);
+        }
     }
 
     private File collectionsFolder() {
