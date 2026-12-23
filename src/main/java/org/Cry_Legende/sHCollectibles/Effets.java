@@ -56,13 +56,21 @@ final class Effets implements Listener {
         this.paquets = Paquets.charger(plugin.getLogger());
     }
 
-    /** @param item collectible où jouer les effets ; null : textes, son et commandes seulement */
-    void play(Player p, Collection c, Collection.Item item, Actions a, int found) {
+    /**
+     * @param item collectible où jouer les effets ; null : textes, son et commandes seulement
+     * @param more lignes du plugin à la suite de celles de la collection, avant les lignes vides qui les ferment
+     */
+    void play(Player p, Collection c, Collection.Item item, Actions a, int found, List<String> more) {
         String[] r = {"joueur", p.getName(), "trouves", Integer.toString(found), "total", Integer.toString(c.total()),
                 "restants", Integer.toString(Math.max(0, c.total() - found))};
-        for (String line : a.chat()) {
-            p.sendMessage(Textes.forPlayer(p, line, r));
+        List<String> chat = a.chat();
+        int end = chat.size();
+        while (end > 0 && chat.get(end - 1).isBlank()) {
+            end--;
         }
+        chat.subList(0, end).forEach(line -> p.sendMessage(Textes.forPlayer(p, line, r)));
+        more.stream().filter(line -> !line.isBlank()).forEach(line -> p.sendMessage(Textes.component(line)));
+        chat.subList(end, chat.size()).forEach(line -> p.sendMessage(Textes.forPlayer(p, line, r)));
         if (!a.title().isEmpty() || !a.subtitle().isEmpty()) {
             p.showTitle(Title.title(Textes.forPlayer(p, a.title(), r), Textes.forPlayer(p, a.subtitle(), r),
                     Title.Times.times(ticks(a.fadeIn()), ticks(a.stay()), ticks(a.fadeOut()))));

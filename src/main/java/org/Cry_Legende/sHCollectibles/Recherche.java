@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHCollectibles;
 
+import me.clip.placeholderapi.PlaceholderAPI;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -12,6 +13,7 @@ import org.bukkit.inventory.EquipmentSlot;
 
 import java.sql.SQLException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -156,8 +158,21 @@ final class Recherche implements Listener {
                 rang(p, c);
             });
         }
-        effets.play(p, c, item, last ? c.complete() : c.actionsFor(item), c.shown(d.read(c.id()), last));
+        effets.play(p, c, item, last ? c.complete() : c.actionsFor(item), c.shown(d.read(c.id()), last), last ? List.of() : lieux(p, c, item, d));
         plugin.detecteur().onFind(p);
+    }
+
+    /** Les deux lignes qui disent où se cachent les têtes qui restent ; aucune quand il n'y a rien d'utile à en dire. */
+    private List<String> lieux(Player p, Collection c, Collection.Item item, Donnees d) {
+        Reglages s = plugin.settings();
+        Textes m = plugin.messages();
+        Set<Integer> found = d.read(c.id());
+        String text = s.indices().write(s.indices().places(c, found, s.zones(), item.place()), line -> PlaceholderAPI.setPlaceholders(p, line), m);
+        if (text.isEmpty()) {
+            return List.of();
+        }
+        long left = c.items().keySet().stream().filter(n -> !found.contains(n)).count();
+        return List.of(m.text("indices.titre", "restants", Long.toString(left)), m.text("indices.ligne", "lieux", text));
     }
 
     /** Combien l'ont finie, lui compris : lu en base juste après l'écriture, dit au joueur sur le fil principal. */
@@ -210,7 +225,7 @@ final class Recherche implements Listener {
                 plugin.joueurs().addCompletion(c.id());
                 plugin.getLogger().info(p.getName() + " : fin de la collection " + c.id() + " donnée, une tête retirée lui manquait.");
                 plugin.messages().send(p, "fin-due", "couleur", c.color(), "nom", c.coloredName());
-                effets.play(p, c, null, c.complete(), c.total());
+                effets.play(p, c, null, c.complete(), c.total(), List.of());
                 plugin.joueurs().io("Rang de " + p.getName(), () -> rang(p, c));
             });
         });

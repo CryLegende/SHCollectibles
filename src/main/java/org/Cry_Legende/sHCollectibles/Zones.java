@@ -51,6 +51,26 @@ record Zones(Map<String, List<Boite>> boxes, Map<String, List<Recherche.Found>> 
         return null;
     }
 
+    /** Zone du collectible, sinon la plus proche de lui à « reach » blocs au plus ; null s'il n'y en a pas. */
+    String near(Collection.Item i, double reach) {
+        String own = zone(boxes, i);
+        if (own != null) {
+            return own;
+        }
+        String nearest = null;
+        double best = reach;
+        for (Map.Entry<String, List<Boite>> en : boxes.entrySet()) {
+            for (Boite b : en.getValue()) {
+                double d = b.distance(i.place());
+                if (nearest == null ? d <= best : d < best) {
+                    nearest = en.getKey();
+                    best = d;
+                }
+            }
+        }
+        return nearest;
+    }
+
     /** Collectibles ouverts de la zone. */
     int total(String zone) {
         int n = 0;

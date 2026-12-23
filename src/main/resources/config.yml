@@ -21,7 +21,7 @@
 #   /detecteur                    Arrête le détecteur.
 #   /shcollectibles reload        Recharge config.yml, messages.yml, zones.yml et collections/.
 #   /shcollectibles list [collection]                           Collections, ou collectibles d'une collection.
-#   /shcollectibles info <joueur>                               Trouvailles et détecteur d'un joueur connecté.
+#   /shcollectibles info <joueur>                               Trouvailles d'un joueur, connecté ou non, et son détecteur.
 #   /shcollectibles add <collection>                            Ajoute le bloc visé à la collection.
 #   /shcollectibles remove                                      Retire le bloc visé de sa collection.
 #   /shcollectibles step <collection> <numéro> <add|clear>      Étape de secours là où vous êtes, ou les efface.
@@ -115,6 +115,24 @@ modes-refuses:
 # toutes les autres reçoivent la fin de la collection (« complet ») : tout de suite s'ils sont là, sinon à leur connexion.
 # Une seule fois, et jamais tant que la collection est fermée.
 fin-due-secondes: 5
+
+# Après une trouvaille, deux lignes de chat (messages.yml, indices) disent où se cachent les têtes de la collection qui restent.
+# Un lieu est une zone de zones.yml. Rien n'est dit pour une collection dont aucune tête n'est dans une zone.
+indices:
+  actif: true
+  # Lieux cités au plus, du plus proche au plus éloigné, et lettres de leurs noms au plus pour que la ligne tienne dans le chat.
+  # Ceux de trop deviennent « ailleurs ».
+  lieux-max: 3
+  lettres-max: 42
+  # Une tête hors de toute zone est dite dans la zone la plus proche, à tant de blocs au plus ; plus loin, elle est « ailleurs ».
+  # Les comptes de zones (%shcollectibles_zone_<zone>%) n'en tiennent pas compte.
+  pres-de: 4
+  # Zones dont on ne dit rien, une par ligne avec un tiret : un monde de fête, où toutes les têtes sont au même endroit...
+  sauf:
+  # Le nom d'un lieu, et si le joueur l'a déjà découvert (true ou false), lus par PlaceholderAPI ; {zone} : son identifiant dans
+  # zones.yml. Un lieu à découvrir n'est pas nommé. « decouvert » vide : tous le sont.
+  nom: "%shcodex_name_{zone}%"
+  decouvert: "%shcodex_is_discovered_{zone}%"
 
 # Distance de visée de /shcollectibles add et remove, en blocs.
 admin-portee: 6

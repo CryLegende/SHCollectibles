@@ -12,7 +12,7 @@ import java.util.Set;
 /** config.yml, zones.yml et collections/, lus une fois par chargement ; tout est immuable ensuite. */
 record Reglages(String server, Db db, Set<GameMode> refusedModes, double particleDistance, int particleTicks, int orbitSteps,
                 double particleSize, String otherWorldCommand, Limite limit, double near, double far, double margin, double teleport, Approx approx, Fouille search, Choix.Rules rules,
-                Actions.Son noise, int noiseTicks, double noiseReach, int adminReach, int headCheckSeconds, int dueDelaySeconds, Guidage guidage, Zones zones,
+                Actions.Son noise, int noiseTicks, double noiseReach, int adminReach, int headCheckSeconds, int dueDelaySeconds, Indices indices, Guidage guidage, Zones zones,
                 Map<String, Collection> collections) {
 
     record Db(String host, int port, String database, String user, String password, int connections) {
@@ -86,7 +86,8 @@ record Reglages(String server, Db db, Set<GameMode> refusedModes, double particl
                         s.getInt("abri-lumiere", 4)),
                 Actions.Son.read(n.getString("son"), "detecteur.bruit.son"), Math.max(1, n.getInt("intervalle-ticks", 80)),
                 positive(n, "portee", 10), Math.max(1, c.getInt("admin-portee", 6)), Math.max(1, d.getInt("verification-secondes", 10)),
-                Math.max(0, c.getInt("fin-due-secondes", 5)), Guidage.read(c.getConfigurationSection("guidage")), zones,
+                Math.max(0, c.getInt("fin-due-secondes", 5)), Indices.read(c.getConfigurationSection("indices")),
+                Guidage.read(c.getConfigurationSection("guidage")), zones,
                 Collections.unmodifiableMap(collections));
     }
 

@@ -21,6 +21,7 @@
 | Particules | Un point de couleur sur les têtes proches, montré seulement aux joueurs qui ne les ont pas encore. |
 | Protection | Une tête de collection ne se casse pas, même par un administrateur (`/shcollectibles remove` d'abord). |
 | Détecteur | `/detecteur <collection>` guide vers le collectible restant dont le chemin à pied est le plus court. |
+| Indices | Après une trouvaille, deux lignes disent combien il en reste et dans quels lieux (`indices`). |
 | Zones | `%shcollectibles_zone_<zone>%` donne le nombre de collectibles trouvés dans une zone (`zones.yml`), pour un menu ou un codex. |
 
 Tout se règle sans toucher au code : distances, bruit, limite, coût de chaque déplacement, zones, textes, récompenses et effets.
@@ -37,6 +38,12 @@ Utilisé sur : **Opale · Lobby**.
 Ce que la carte ne peut pas voir (portail, téléporteur, grille entre deux barreaux) s'écrit dans `guidage.liens`. `/shcollectibles map check` donne le chemin de chaque collectible et ceux qui ne sont pas atteints, avec l'endroit où leur chemin s'arrête ; `/shcollectibles map rebuild` relit le monde après des travaux.
 
 Une tête pas encore posée (case vide) reste dans la collection, mais le détecteur n'y emmène personne.
+
+## Indices
+
+Après une trouvaille, le joueur lit « Il en reste 9, voici où chercher », puis les lieux où se cachent les autres têtes de la collection, du plus proche au plus éloigné : `lieux-max` au plus (3), puis « et ailleurs ». Un lieu est une zone de `zones.yml` ; son nom, et si le joueur l'a déjà découvert, viennent de placeholders (`indices.nom`, `indices.decouvert`). Un lieu qu'il n'a pas découvert n'est jamais nommé : il lit « un lieu à découvrir ».
+
+Une tête hors de toute zone est dite dans la zone la plus proche si elle en est à `pres-de` blocs au plus (4), « ailleurs » sinon ; les comptes des zones ne changent pas. `indices.sauf` liste les zones dont on ne parle pas (un monde de fête, où tout est au même endroit). Rien n'est dit pour une collection dont aucune tête n'est dans une zone dont on parle.
 
 ## Données
 
@@ -72,7 +79,7 @@ fleches:
 | `/detecteur` | — | Arrête le détecteur. | `shcollectibles.detecteur` |
 | `/shcollectibles reload` | — | Recharge la configuration et les collections ; en cas d'erreur, rien ne change et le message nomme le fichier. | `shcollectibles.admin.reload` |
 | `/shcollectibles list [collection]` | — | Collections, ou collectibles d'une collection. | `shcollectibles.admin.list` |
-| `/shcollectibles info <joueur>` | — | Trouvailles et détecteur d'un joueur connecté. | `shcollectibles.admin.info` |
+| `/shcollectibles info <joueur>` | — | Trouvailles d'un joueur, connecté ou non (lues en base), et son détecteur. | `shcollectibles.admin.info` |
 | `/shcollectibles add <collection>` | — | Ajoute le bloc visé à la collection. | `shcollectibles.admin.add` |
 | `/shcollectibles remove` | — | Retire le bloc visé de sa collection. | `shcollectibles.admin.remove` |
 | `/shcollectibles step <collection> <numéro> <add\|clear>` | — | Étapes de secours d'un collectible qu'aucun chemin n'atteint. | `shcollectibles.admin.step` |
@@ -135,7 +142,7 @@ Fichiers par défaut, avec des valeurs d'exemple. Cliquez sur un fichier pour l'
 
 <pre>
 plugins/SHCollectibles/
-├── <a href="src/main/resources/config.yml">config.yml</a>   base, permission, particules, détecteur, guidage, et la description des fichiers de collection
+├── <a href="src/main/resources/config.yml">config.yml</a>   base, permission, indices, particules, détecteur, guidage, et la description des fichiers de collection
 ├── <a href="src/main/resources/messages.yml">messages.yml</a>   messages, barre d'action et lignes de menu
 ├── <a href="src/main/resources/zones.yml">zones.yml</a>   zones dont on compte les collectibles
 └── collections/

@@ -28,4 +28,18 @@ record Boite(String world, int x1, int y1, int z1, int x2, int y2, int z2) {
     boolean contains(int x, int y, int z) {
         return x >= x1 && x <= x2 && y >= y1 && y <= y2 && z >= z1 && z <= z2;
     }
+
+    /** Blocs entre cette case et la boîte, 0 dedans ; sans fin dans un autre monde. */
+    double distance(Lieu l) {
+        if (!world.equals(l.world())) {
+            return Double.POSITIVE_INFINITY;
+        }
+        double dx = gap(l.x(), x1, x2), dy = gap(l.y(), y1, y2), dz = gap(l.z(), z1, z2);
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
+
+    private static double gap(double value, int low, int high) {
+        int v = (int) Math.floor(value);
+        return Math.max(0, Math.max(low - v, v - high));
+    }
 }

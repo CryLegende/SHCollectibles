@@ -54,6 +54,10 @@ chat:
   liste-collectible: "&7&l« &e&lSH &8&l» &7n°&e{numero} &7en &e{lieu}&7, étapes &e{etapes}"
   info: "&7&l« &e&lSH &8&l» &7{joueur} {nom} &e{trouves}&7/&e{total} &8{numeros}"
   info-detecteur: "&7&l« &e&lSH &8&l» &7Détecteur de &e{joueur}&7, {nom} &7n°&e{numero} &7à &e{distance} blocs&7, étape &e{etape} &8({lieu})"
+  # Avant les trouvailles d'un joueur qui n'est pas connecté ; pseudo que le plugin n'a jamais vu ; base qui ne répond pas
+  info-absent: "&7&l« &e&lSH &8&l» &e{joueur} &7est absent, voici ses trouvailles."
+  jamais-vu: "&7&l« &c&lSH &8&l» &7Aucun joueur connu au nom de &c{joueur}&7."
+  lecture-impossible: "&7&l« &c&lSH &8&l» &7La base de données &cne répond pas&7, voir la console."
   info-detecteur-arrete: "&7&l« &e&lSH &8&l» &7Détecteur de &e{joueur} &7arrêté."
   info-limite: "&7&l« &e&lSH &8&l» &7Suivies aujourd'hui par &e{joueur}&7, {liste}"
   info-guides: "&7&l« &e&lSH &8&l» &7Collectibles guidés aujourd'hui pour &e{joueur}&7, &e{n}&7/&e{collectibles} &8({liste})"
@@ -83,6 +87,21 @@ chat:
   chemin-calcul: "&7&l« &e&lSH &8&l» &e{collection} {numero} &7en cours de calcul"
   reload-ok: "&7&l« &a&lSH &8&l» &7Configuration de &aSHCollectibles &7rechargée, &a{n} &7collections."
   reload-erreur: "&7&l« &c&lSH &8&l» &7Fichier invalide, rien n'a changé. &c{erreur}"
+
+# Après une trouvaille, où se cachent les têtes de la collection qui restent (config.yml, indices). Les deux lignes suivent le
+# message de la trouvaille. {restants} : têtes qui restent · {lieux} : les lieux, du plus proche au plus éloigné
+indices:
+  titre: "&7&l« &e&lSH &8&l» &7Il en reste &e{restants}&7, voici où chercher"
+  ligne: "&8 • &e{lieux}"
+  # Entre deux lieux, puis avant le dernier
+  separateur: "&7, &e"
+  dernier: " &7et &e"
+  # À la place des lieux que le joueur n'a pas encore découverts ; {n} : combien
+  inconnu: "un lieu à découvrir"
+  inconnus: "{n} lieux à découvrir"
+  # Après les lieux cités quand il en reste aussi ailleurs, puis seul quand il n'en reste que hors des lieux du codex
+  ailleurs: "ailleurs"
+  dehors: "en dehors des lieux du codex"
 
 # Zone de fouille : la flèche s'arrête, le joueur cherche. {niveau} : un des niveaux de detecteur.fouille (config.yml).
 fouille:

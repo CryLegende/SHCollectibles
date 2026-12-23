@@ -8,6 +8,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -160,27 +161,16 @@ final class Commandes implements TabExecutor {
         return true;
     }
 
+    /** Trouvailles d'un joueur : celles qu'on a de lui s'il est connecté, lues en base sinon. */
     private boolean info(CommandSender sender, String name) {
-        Textes m = plugin.messages();
         Player p = Bukkit.getPlayerExact(name);
         Donnees d = p == null ? null : plugin.joueurs().get(p.getUniqueId());
         if (d == null) {
-            m.send(sender, "joueur-inconnu", "joueur", name);
+            plugin.joueurs().io("Lecture des trouvailles de " + name, () -> absent(sender, name));
             return true;
         }
-        for (Collection c : plugin.settings().collections().values()) {
-            m.send(sender, "info", "joueur", p.getName(), "nom", c.coloredName(),
-                    "trouves", Integer.toString(c.shown(d.read(c.id()), d.completed().contains(c.id()))),
-                    "total", Integer.toString(c.total()), "numeros", d.read(c.id()).stream().sorted().toList().toString());
-        }
-        if (!d.tracked(plugin.today()).isEmpty()) {
-            m.send(sender, "info-limite", "joueur", p.getName(), "liste", plugin.detecteur().names(d.tracked(plugin.today())));
-        }
-        if (!d.guided(plugin.today()).isEmpty()) {
-            m.send(sender, "info-guides", "joueur", p.getName(), "n", Integer.toString(d.guided(plugin.today()).size()),
-                    "collectibles", Integer.toString(plugin.settings().limit().items()),
-                    "liste", String.join(", ", d.guided(plugin.today()).stream().sorted().toList()));
-        }
+        Textes m = plugin.messages();
+        finds(sender, p.getName(), d);
         Detecteur.Active a = plugin.detecteur().get(p.getUniqueId());
         if (a == null) {
             m.send(sender, "info-detecteur-arrete", "joueur", p.getName());
@@ -192,6 +182,46 @@ final class Commandes implements TabExecutor {
                     "lieu", a.place.isEmpty() ? m.text(a.target < 0 ? "mots.ailleurs" : "mots.tout-pres") : a.next());
         }
         return true;
+    }
+
+    /** Hors du fil principal : cherche le pseudo en base, lit ses trouvailles, et les dit à celui qui les demande. */
+    private void absent(CommandSender sender, String name) throws SQLException {
+        String key = "lecture-impossible";
+        Magasin.Seen seen = null;
+        Donnees d = null;
+        try {
+            seen = plugin.store().seen(name);
+            d = seen == null ? null : plugin.store().load(seen.id(), plugin.today());
+            key = seen == null ? "jamais-vu" : "info-absent";
+        } finally {
+            String answer = key;
+            String known = seen == null ? name : seen.name();
+            Donnees read = d;
+            plugin.sync(() -> {
+                plugin.messages().send(sender, answer, "joueur", known);
+                if (read != null) {
+                    finds(sender, known, read);
+                }
+            });
+        }
+    }
+
+    /** Ses trouvailles par collection, puis ce que le détecteur lui a donné aujourd'hui. */
+    private void finds(CommandSender sender, String name, Donnees d) {
+        Textes m = plugin.messages();
+        for (Collection c : plugin.settings().collections().values()) {
+            m.send(sender, "info", "joueur", name, "nom", c.coloredName(),
+                    "trouves", Integer.toString(c.shown(d.read(c.id()), d.completed().contains(c.id()))),
+                    "total", Integer.toString(c.total()), "numeros", d.read(c.id()).stream().sorted().toList().toString());
+        }
+        if (!d.tracked(plugin.today()).isEmpty()) {
+            m.send(sender, "info-limite", "joueur", name, "liste", plugin.detecteur().names(d.tracked(plugin.today())));
+        }
+        if (!d.guided(plugin.today()).isEmpty()) {
+            m.send(sender, "info-guides", "joueur", name, "n", Integer.toString(d.guided(plugin.today()).size()),
+                    "collectibles", Integer.toString(plugin.settings().limit().items()),
+                    "liste", String.join(", ", d.guided(plugin.today()).stream().sorted().toList()));
+        }
     }
 
     private boolean add(CommandSender sender, String id) {
@@ -310,7 +340,8 @@ final class Commandes implements TabExecutor {
             UUID who = null;
             if (!name.equals("*")) {
                 Player p = Bukkit.getPlayerExact(name);
-                who = p != null ? p.getUniqueId() : plugin.store().find(name);
+                Magasin.Seen seen = p == null ? plugin.store().seen(name) : null;
+                who = p != null ? p.getUniqueId() : seen == null ? null : seen.id();
                 if (who == null) {
                     plugin.sync(() -> plugin.messages().send(sender, "joueur-inconnu", "joueur", name));
                     return;

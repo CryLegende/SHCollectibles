@@ -222,13 +222,17 @@ final class Magasin {
         }
     }
 
-    /** UUID d'un pseudo déjà vu ; null sinon. */
-    UUID find(String name) throws SQLException {
+    /** Joueur déjà venu : son pseudo tel qu'il s'écrit. */
+    record Seen(UUID id, String name) {
+    }
+
+    /** Joueur d'un pseudo déjà vu, majuscules ou non ; null sinon. */
+    Seen seen(String name) throws SQLException {
         try (Connection c = source.getConnection(); PreparedStatement ps = c.prepareStatement(
-                "SELECT uuid FROM shcollectibles_joueurs WHERE nom = ? LIMIT 1")) {
+                "SELECT uuid, nom FROM shcollectibles_joueurs WHERE nom = ? LIMIT 1")) {
             ps.setString(1, name);
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? UUID.fromString(rs.getString(1)) : null;
+                return rs.next() ? new Seen(UUID.fromString(rs.getString(1)), rs.getString(2)) : null;
             }
         }
     }
