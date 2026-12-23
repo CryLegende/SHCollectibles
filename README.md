@@ -44,7 +44,7 @@ MariaDB, une ligne par trouvaille (`shcollectibles_trouvailles`), par collection
 
 Quand un joueur trouve la dernière tête d'une collection, il lit après le message « complet » de la collection « Vous êtes le 12e joueur à la finir. » (« 1er » pour le premier). Le nombre est lu en base juste après l'écriture de sa collection complète, hors du fil principal, puis envoyé sur le fil principal ; il compte les joueurs de ce serveur qui l'ont finie, lui compris. Le texte est `chat.rang-completion` de `messages.yml` (vide : aucune ligne).
 
-Un collectible retiré d'une collection reste compté à ceux qui l'avaient trouvé, sans jamais faire croire que tout est trouvé.
+Un collectible retiré d'une collection reste compté à ceux qui l'avaient trouvé, sans jamais faire croire que tout est trouvé. Un joueur qui a déjà tous les autres reçoit alors la fin de la collection (« complet » : textes, son, commandes), avec la ligne `chat.fin-due` : tout de suite s'il est connecté, sinon `fin-due-secondes` secondes après sa connexion. Elle est écrite en base avant d'être donnée, donc une seule fois, et jamais à quelqu'un qui l'a déjà eue ; une collection fermée attend d'être rouverte.
 
 ## Dépendances
 

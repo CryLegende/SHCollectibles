@@ -56,6 +56,7 @@ final class Effets implements Listener {
         this.paquets = Paquets.charger(plugin.getLogger());
     }
 
+    /** @param item collectible où jouer les effets ; null : textes, son et commandes seulement */
     void play(Player p, Collection c, Collection.Item item, Actions a, int found) {
         String[] r = {"joueur", p.getName(), "trouves", Integer.toString(found), "total", Integer.toString(c.total()),
                 "restants", Integer.toString(Math.max(0, c.total() - found))};
@@ -71,7 +72,7 @@ final class Effets implements Listener {
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(p,
                     Textes.replace(command, r)));
         }
-        Location at = item.center().location();
+        Location at = item == null ? null : item.center().location();
         if (at == null) {
             return;
         }

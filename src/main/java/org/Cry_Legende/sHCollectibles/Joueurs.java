@@ -98,6 +98,16 @@ final class Joueurs implements Listener {
         UUID id = p.getUniqueId();
         String name = p.getName();
         io("Enregistrement du pseudo de " + name, () -> store.saveName(id, name));
+        dues(p);
+    }
+
+    /** Fins de collection qui reviennent au joueur, une fois son arrivée passée. */
+    private void dues(Player p) {
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (p.isOnline()) {
+                plugin.recherche().finsDues(p);
+            }
+        }, 20L * plugin.settings().dueDelaySeconds());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -121,6 +131,7 @@ final class Joueurs implements Listener {
     void loadAll() {
         for (Player p : Bukkit.getOnlinePlayers()) {
             load(p);
+            dues(p);
         }
     }
 

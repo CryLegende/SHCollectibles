@@ -10,6 +10,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
+import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -146,22 +147,72 @@ final class Recherche implements Listener {
             plugin.messages().send(p, "deja-trouve", "nom", c.coloredName());
             return;
         }
-        boolean last = c.hasAll(d.read(c.id()));
+        // add : la fin d'une collection n'est donnée qu'une fois, même si elle vient de l'être par finsDues
+        boolean last = c.hasAll(d.read(c.id())) && d.completed().add(c.id());
         if (last) {
-            d.completed().add(c.id());
             plugin.joueurs().addCompletion(c.id());
             plugin.joueurs().io("Collection complète de " + p.getName(), () -> {
                 plugin.store().complete(id, c.id());
-                // Combien l'ont finie, lui compris : lu en base juste après l'écriture, dit au joueur sur le fil principal
-                int rank = plugin.store().completionCount(c.id());
-                plugin.sync(() -> {
-                    if (p.isOnline() && rank > 0) {
-                        plugin.messages().send(p, "rang-completion", "couleur", c.color(), "rang", Textes.rang(rank), "nom", c.coloredName());
-                    }
-                });
+                rang(p, c);
             });
         }
         effets.play(p, c, item, last ? c.complete() : c.actionsFor(item), c.shown(d.read(c.id()), last));
         plugin.detecteur().onFind(p);
+    }
+
+    /** Combien l'ont finie, lui compris : lu en base juste après l'écriture, dit au joueur sur le fil principal. */
+    private void rang(Player p, Collection c) throws SQLException {
+        int rank = plugin.store().completionCount(c.id());
+        plugin.sync(() -> {
+            if (p.isOnline() && rank > 0) {
+                plugin.messages().send(p, "rang-completion", "couleur", c.color(), "rang", Textes.rang(rank), "nom", c.coloredName());
+            }
+        });
+    }
+
+    /** Donne à un joueur les fins de collection qui lui reviennent depuis qu'une tête a été retirée ({@link Collection#due}). */
+    void finsDues(Player p) {
+        Donnees d = plugin.joueurs().get(p.getUniqueId());
+        if (d == null) {
+            return;
+        }
+        for (Collection c : plugin.settings().collections().values()) {
+            if (c.due(d) && allowed(p, c) && d.completed().add(c.id())) {
+                finDue(p, c, d);
+            }
+        }
+    }
+
+    /** Écrite en base d'abord : la récompense part seulement si elle n'y était pas déjà. */
+    private void finDue(Player p, Collection c, Donnees d) {
+        UUID id = p.getUniqueId();
+        plugin.joueurs().io("Fin de collection due à " + p.getName() + " (" + c.id() + ")", () -> {
+            boolean isNew;
+            try {
+                isNew = plugin.store().complete(id, c.id());
+            } catch (SQLException e) {
+                d.completed().remove(c.id()); // redonnée à la prochaine connexion
+                throw e;
+            }
+            if (!isNew) {
+                return;
+            }
+            if (!plugin.isEnabled()) {
+                plugin.store().uncomplete(id, c.id()); // arrêt du serveur : plus de récompense à donner maintenant
+                return;
+            }
+            plugin.sync(() -> {
+                if (!p.isOnline()) {
+                    // Parti avant la récompense : il l'aura à sa prochaine connexion
+                    plugin.joueurs().io("Fin de collection rendue à " + p.getName(), () -> plugin.store().uncomplete(id, c.id()));
+                    return;
+                }
+                plugin.joueurs().addCompletion(c.id());
+                plugin.getLogger().info(p.getName() + " : fin de la collection " + c.id() + " donnée, une tête retirée lui manquait.");
+                plugin.messages().send(p, "fin-due", "couleur", c.color(), "nom", c.coloredName());
+                effets.play(p, c, null, c.complete(), c.total());
+                plugin.joueurs().io("Rang de " + p.getName(), () -> rang(p, c));
+            });
+        });
     }
 }

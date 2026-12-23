@@ -111,6 +111,11 @@ modes-refuses:
   - SPECTATOR
   - ADVENTURE
 
+# Secondes entre la connexion d'un joueur et la fin de collection qui lui revient. Quand une tête est retirée, ceux qui ont
+# toutes les autres reçoivent la fin de la collection (« complet ») : tout de suite s'ils sont là, sinon à leur connexion.
+# Une seule fois, et jamais tant que la collection est fermée.
+fin-due-secondes: 5
+
 # Distance de visée de /shcollectibles add et remove, en blocs.
 admin-portee: 6
 

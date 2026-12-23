@@ -163,6 +163,8 @@ public final class SHCollectibles extends JavaPlugin {
         detecteur.onReload();
         cartes.refresh(false);
         startPeriodic();
+        // Une tête vient peut-être d'être retirée : la fin de la collection revient à ceux qui ont toutes les autres
+        Bukkit.getOnlinePlayers().forEach(recherche::finsDues);
     }
 
     /** Modifie le fichier d'une collection (commentaires gardés) et l'applique aussitôt. */

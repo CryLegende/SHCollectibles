@@ -144,9 +144,20 @@ final class Magasin {
         }
     }
 
-    void complete(UUID id, String collection) throws SQLException {
+    /** Vrai si la collection n'était pas encore enregistrée comme complète. */
+    boolean complete(UUID id, String collection) throws SQLException {
         try (Connection c = source.getConnection(); PreparedStatement ps = c.prepareStatement(
                 "INSERT IGNORE INTO shcollectibles_completes (serveur, uuid, collection) VALUES (?, ?, ?)")) {
+            ps.setString(1, server);
+            ps.setString(2, id.toString());
+            ps.setString(3, collection);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    void uncomplete(UUID id, String collection) throws SQLException {
+        try (Connection c = source.getConnection(); PreparedStatement ps = c.prepareStatement(
+                "DELETE FROM shcollectibles_completes WHERE serveur = ? AND uuid = ? AND collection = ?")) {
             ps.setString(1, server);
             ps.setString(2, id.toString());
             ps.setString(3, collection);

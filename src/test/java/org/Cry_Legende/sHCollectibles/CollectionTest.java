@@ -83,6 +83,19 @@ class CollectionTest {
     }
 
     @Test
+    void finDueApresLeRetraitDUneTete() {
+        Donnees d = new Donnees();
+        d.finds("Orbes").add(1);
+        assertFalse(read(YAML).due(d), "il lui manque la 3");
+        String sansLa3 = YAML.substring(0, YAML.indexOf("  3:"));
+        assertTrue(read(sansLa3).due(d), "la 3 est retirée : il a tout ce qui reste");
+        assertFalse(read(sansLa3 + "actif: false\n").due(d), "collection fermée");
+        assertFalse(read(sansLa3).due(new Donnees()), "rien trouvé");
+        d.completed().add("Orbes");
+        assertFalse(read(sansLa3).due(d), "déjà eue");
+    }
+
+    @Test
     void compteMontre() {
         Collection c = read(YAML);
         assertEquals(0, c.shown(Set.of(), false));

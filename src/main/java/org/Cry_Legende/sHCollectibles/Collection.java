@@ -113,4 +113,12 @@ record Collection(String id, String name, String object, String color, int trail
     boolean hasAll(Set<Integer> finds) {
         return !items.isEmpty() && finds.containsAll(items.keySet());
     }
+
+    /**
+     * Vrai si la fin de la collection revient à un joueur qui ne l'a pas eue : il a tout ce qui reste, parce qu'une tête qu'il
+     * n'avait pas a été retirée. Rien tant que la collection est fermée.
+     */
+    boolean due(Donnees d) {
+        return enabled && !d.completed().contains(id) && hasAll(d.read(id));
+    }
 }
