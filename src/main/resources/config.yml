@@ -88,7 +88,8 @@
 #   Textes et commandes : {joueur} {trouves} {total} {restants}, et les placeholders PlaceholderAPI.
 #
 # Un reload valide tous les fichiers avant de les appliquer : si l'un est invalide, rien ne change et le message le
-# nomme. Demandent un redémarrage : serveur, base-de-donnees.
+# nomme. Au démarrage, une collection ou zones.yml invalide est dit dans la console et laissé de côté, le reste marche.
+# Demandent un redémarrage : serveur, base-de-donnees.
 #
 # ======================================================================== #
 

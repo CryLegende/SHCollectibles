@@ -77,7 +77,7 @@ fleches:
 |---|---|---|---|
 | `/detecteur <collection>` | — | Active le détecteur de la collection, l'arrête s'il était déjà actif. | `shcollectibles.detecteur` |
 | `/detecteur` | — | Arrête le détecteur. | `shcollectibles.detecteur` |
-| `/shcollectibles reload` | — | Recharge la configuration et les collections ; en cas d'erreur, rien ne change et le message nomme le fichier. | `shcollectibles.admin.reload` |
+| `/shcollectibles reload` | — | Recharge la configuration et les collections ; en cas d'erreur, rien ne change et le message nomme le fichier (au démarrage, seule la collection en cause est laissée de côté). | `shcollectibles.admin.reload` |
 | `/shcollectibles list [collection]` | — | Collections, ou collectibles d'une collection. | `shcollectibles.admin.list` |
 | `/shcollectibles info <joueur>` | — | Trouvailles d'un joueur, connecté ou non (lues en base), et son détecteur. | `shcollectibles.admin.info` |
 | `/shcollectibles add <collection>` | — | Ajoute le bloc visé à la collection. | `shcollectibles.admin.add` |

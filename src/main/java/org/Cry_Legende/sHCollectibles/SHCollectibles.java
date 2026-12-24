@@ -3,6 +3,8 @@ package org.Cry_Legende.sHCollectibles;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import org.Cry_Legende.socle.FichierConfig;
+import org.Cry_Legende.socle.FichierYaml;
+import org.Cry_Legende.socle.Socle;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
@@ -12,6 +14,11 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -43,11 +50,7 @@ public final class SHCollectibles extends JavaPlugin {
     @Override
     public void onEnable() {
         journal = getLogger();
-        declarerPermissions();
-        saveDefaultConfig();
-        if (!new File(getDataFolder(), "messages.yml").exists()) {
-            saveResource("messages.yml", false);
-        }
+        Socle.demarrer(this);
         if (!new File(getDataFolder(), "zones.yml").exists()) {
             saveResource("zones.yml", false);
         }
@@ -55,10 +58,15 @@ public final class SHCollectibles extends JavaPlugin {
             saveResource("collections/exemple.yml", false);
         }
         try {
-            settings = readSettings();
-            messages = new Textes(loadMessages());
+            messages = new Textes(charger("messages.yml"));
         } catch (RuntimeException e) {
-            getLogger().severe("Configuration invalide, SHCollectibles s'arrête : " + e.getMessage());
+            getLogger().severe(e.getMessage() + ". Les textes du jar s'appliquent en attendant.");
+            messages = new Textes(YamlConfiguration.loadConfiguration(new InputStreamReader(getResource("messages.yml"), StandardCharsets.UTF_8)));
+        }
+        try {
+            settings = readSettings(false);
+        } catch (RuntimeException e) {
+            getLogger().severe(e.getMessage() + ". SHCollectibles s'arrête : la base de données et le détecteur se règlent dans ce fichier.");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -148,8 +156,8 @@ public final class SHCollectibles extends JavaPlugin {
         Reglages s;
         Textes m;
         try {
-            s = readSettings();
-            m = new Textes(loadMessages());
+            s = readSettings(true);
+            m = new Textes(charger("messages.yml"));
         } catch (RuntimeException e) {
             messages.send(sender, "reload-erreur", "erreur", String.valueOf(e.getMessage()));
             return false;
@@ -171,25 +179,30 @@ public final class SHCollectibles extends JavaPlugin {
         Bukkit.getOnlinePlayers().forEach(recherche::finsDues);
     }
 
-    /** Modifie le fichier d'une collection (commentaires gardés) et l'applique aussitôt. */
-    void edit(CommandSender sender, String id, Consumer<YamlConfiguration> change) {
+    /** Modifie le fichier d'une collection (commentaires gardés) et l'applique aussitôt. Faux si ça n'a pas marché : l'expéditeur sait pourquoi. */
+    boolean edit(CommandSender sender, String id, Consumer<YamlConfiguration> change) {
         File f = new File(collectionsFolder(), id + ".yml");
         try {
             YamlConfiguration y = load(f);
             change.accept(y);
             y.options().width(4096);
             y.save(f);
-            apply(readSettings(), messages);
+            apply(readSettings(true), messages);
+            return true;
         } catch (Exception e) {
             messages.send(sender, "reload-erreur", "erreur", String.valueOf(e.getMessage()));
+            return false;
         }
     }
 
     /**
      * Lit config.yml, collections/ et zones.yml. config.yml reçoit d'abord les options nouvelles du jar (jamais ses niveaux
      * de fouille, liens et raccourcis d'exemple), puis il est relu tel quel.
+     *
+     * @param strict au rechargement, une collection ou zones.yml invalide arrête tout : rien ne change. Au démarrage, il est dit
+     *               et laissé de côté : une faute dans une collection ne ferme pas les autres
      */
-    private Reglages readSettings() {
+    private Reglages readSettings(boolean strict) {
         charger("config.yml", "detecteur.fouille.niveaux", "guidage.liens", "guidage.raccourcis");
         YamlConfiguration config = load(new File(getDataFolder(), "config.yml"));
         String permission = Reglages.defaultPermission(config);
@@ -202,7 +215,7 @@ public final class SHCollectibles extends JavaPlugin {
                 try {
                     collections.put(id, Collection.read(id, load(f), permission));
                 } catch (RuntimeException e) {
-                    throw new IllegalArgumentException("collections/" + f.getName() + ", " + e.getMessage());
+                    refuse(strict, "collections/" + f.getName() + ", " + e.getMessage(), "Cette collection n'est pas chargée en attendant.");
                 }
             }
         }
@@ -210,7 +223,8 @@ public final class SHCollectibles extends JavaPlugin {
         try {
             zones = Zones.read(load(new File(getDataFolder(), "zones.yml")), collections.values());
         } catch (RuntimeException e) {
-            throw new IllegalArgumentException("zones.yml, " + e.getMessage());
+            refuse(strict, "zones.yml, " + e.getMessage(), "Aucune zone n'est chargée en attendant.");
+            zones = Zones.read(new YamlConfiguration(), collections.values());
         }
         try {
             return Reglages.read(config, collections, zones);
@@ -219,29 +233,36 @@ public final class SHCollectibles extends JavaPlugin {
         }
     }
 
+    private void refuse(boolean strict, String error, String meanwhile) {
+        if (strict) {
+            throw new IllegalArgumentException(error);
+        }
+        getLogger().severe(error + ". " + meanwhile);
+    }
+
+    /** Un fichier de contenu (collection, zones), lu tel quel. L'erreur dit la ligne et le problème, sans le nom du fichier. */
     private static YamlConfiguration load(File f) {
         YamlConfiguration file = new YamlConfiguration();
         try {
-            file.load(f);
+            String text = Files.readString(f.toPath());
+            FichierYaml.lire(f.getName(), text);
+            file.loadFromString(text);
+        } catch (FichierYaml.Illisible e) {
+            throw new IllegalArgumentException((e.ligne() > 0 ? "ligne " + e.ligne() + " : " : "") + e.probleme());
+        } catch (CharacterCodingException e) {
+            throw new IllegalArgumentException("pas enregistré en UTF-8 (Bloc-notes : Enregistrer sous, encodage UTF-8)");
         } catch (Exception e) {
-            throw new IllegalArgumentException(f.getName() + " illisible, " + e.getMessage());
+            throw new IllegalArgumentException(String.valueOf(e.getMessage()));
         }
         return file;
     }
 
-    /** messages.yml, complété des textes nouveaux du jar, le jar en valeurs par défaut. */
-    private YamlConfiguration loadMessages() {
-        return charger("messages.yml");
-    }
-
+    /** config.yml ou messages.yml, complété des options nouvelles du jar, le jar en valeurs par défaut. */
     private YamlConfiguration charger(String nom, String... contenus) {
         try {
             return FichierConfig.charger(this, nom, contenus);
-        } catch (InvalidConfigurationException e) {
-            Throwable cause = e.getCause() != null ? e.getCause() : e;
-            throw new IllegalArgumentException(nom + " illisible, " + cause.getMessage());
-        } catch (Exception e) {
-            throw new IllegalArgumentException(nom + " illisible, " + e.getMessage());
+        } catch (IOException | InvalidConfigurationException e) {
+            throw new IllegalArgumentException(e.getMessage());
         }
     }
 
@@ -294,23 +315,5 @@ public final class SHCollectibles extends JavaPlugin {
 
     Cartes cartes() {
         return cartes;
-    }
-
-    /**
-     * Les permissions de plugin.yml que le serveur ne connaît pas encore. Un chargement à chaud (PlugMan) ne les déclare
-     * pas, et une permission inconnue est refusée à tout joueur qui n'est pas op.
-     */
-    private void declarerPermissions() {
-        var pm = getServer().getPluginManager();
-        int n = 0;
-        for (org.bukkit.permissions.Permission p : getPluginMeta().getPermissions()) {
-            if (pm.getPermission(p.getName()) == null) {
-                pm.addPermission(p);
-                n++;
-            }
-        }
-        if (n > 0) {
-            getLogger().info(n + " permission(s) déclarée(s) au serveur, absentes après un chargement à chaud.");
-        }
     }
 }
