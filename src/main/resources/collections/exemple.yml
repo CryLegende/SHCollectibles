@@ -1,15 +1,22 @@
-# Les clés sont décrites dans config.yml.
+# Une collection : ce fichier, dont le nom est l'identifiant. Toutes les options possibles y sont ; une option retirée reprend la
+# valeur écrite ici (sauf nom, objet, couleur, textes et récompenses). Elles sont décrites en tête de config.yml.
 
 nom: "Cookies"
 objet: "Cookie"
 couleur: "&#FF9A2B"
+couleur-trace: "&#FF9A2B"
 actif: true
 detecteur: true
 
+# Point de couleur autour des têtes pas encore trouvées. Hauteur en blocs, au hasard entre hauteur et hauteur-max ; orbite :
+# rayon du tour en blocs, 0 = fixe.
 particules:
   couleur: "#FF9A2B"
   hauteur: 0.7
+  hauteur-max: 0.7
+  orbite: 0
 
+# À chaque tête trouvée.
 trouve:
   chat:
     - ""
@@ -17,12 +24,20 @@ trouve:
     - ""
   son: "minecraft:entity.player.levelup;0.5;1"
   effets:
+    # Objets qui jaillissent de la tête : « nombre » objets, un tous les « delai » ticks. Hauteurs et écart en blocs.
     objets:
       matieres:
         - COOKIE
       nombre: 20
+      delai: 1
       hauteur: 0.5
+      taille: 0.35
+      montee-ticks: 7
+      chute-ticks: 10
+      sommet: 1.1
+      ecart: 1.3
       son: "minecraft:block.lava.pop;1;2"
+    # Texte au-dessus de la tête, montré à ce joueur seulement pendant « ticks » ticks.
     hologramme:
       hauteur: 1.2
       ticks: 70
@@ -32,15 +47,37 @@ trouve:
   commandes:
     - "minecraft:give {joueur} minecraft:cookie 1"
 
+# À la dernière tête, à la place de « trouve ».
 complet:
   chat:
     - ""
     - "&7&l« &d&lSH &8&l» &fVous avez trouvé tous les &#FF9A2BCookies &f!"
     - ""
+  # Durées en ticks (20 = une seconde).
+  titre:
+    texte: ""
+    sous-titre: "&fCollection &#FF9A2BCookies &fcomplète"
+    apparition: 20
+    duree: 40
+    disparition: 20
   son: "minecraft:ui.toast.challenge_complete;0.5;1"
+  effets:
+    # forme : BALL, BALL_LARGE, STAR, BURST ou CREEPER. fondu : couleurs vers lesquelles il s'éteint, facultatif.
+    feu-artifice:
+      forme: BALL
+      couleurs:
+        - "#FF9A2B"
+      fondu:
+        - "#FFFFFF"
+      hauteur: 0.8
   commandes:
     - "minecraft:give {joueur} minecraft:golden_apple 1"
 
+# Les têtes, posées par /shcollectibles add : leur case (monde x y z) et, facultatif, les étapes de secours du détecteur
+# (/shcollectibles step), l'entrée de la zone en dernier.
 collectibles:
   1:
     lieu: "world 0 64 0"
+    etapes:
+      - "10 64 10"
+      - "4 64 4"

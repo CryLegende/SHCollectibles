@@ -239,16 +239,9 @@ final class Magasin {
 
     /** Joueurs qui ont complété chaque collection. */
     Map<String, Integer> completions() throws SQLException {
-        return counts("SELECT collection, COUNT(*) FROM shcollectibles_completes WHERE serveur = ? GROUP BY collection");
-    }
-
-    Map<String, Integer> finds() throws SQLException {
-        return counts("SELECT collection, COUNT(*) FROM shcollectibles_trouvailles WHERE serveur = ? GROUP BY collection");
-    }
-
-    private Map<String, Integer> counts(String sql) throws SQLException {
         Map<String, Integer> out = new HashMap<>();
-        try (Connection c = source.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+        try (Connection c = source.getConnection(); PreparedStatement ps = c.prepareStatement(
+                "SELECT collection, COUNT(*) FROM shcollectibles_completes WHERE serveur = ? GROUP BY collection")) {
             ps.setString(1, server);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {

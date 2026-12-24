@@ -4,6 +4,8 @@ import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
+import java.io.File;
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -106,5 +108,26 @@ class CollectionTest {
         assertEquals(1, c.shown(Set.of(2), false), "une tête retirée depuis reste comptée");
         assertTrue(c.hasAll(Set.of(1, 2, 3)));
         assertFalse(c.hasAll(Set.of(1, 2)));
+    }
+
+    /** collections/exemple.yml montre toutes les options avec les valeurs que le code prend sans elles. */
+    @Test
+    void theExampleShowsEveryOptionWithItsDefault() throws Exception {
+        YamlConfiguration jar = new YamlConfiguration();
+        jar.load(new File("src/main/resources/collections/exemple.yml"));
+        // les objets du jeu ne se lisent qu'avec un serveur
+        assertEquals(Set.of("matieres", "nombre", "delai", "hauteur", "taille", "montee-ticks", "chute-ticks", "sommet", "ecart", "son"),
+                jar.getConfigurationSection("trouve.effets.objets").getKeys(false));
+        jar.set("trouve.effets.objets", null);
+        Collection shown = Collection.read("exemple", jar, "p.{collection}");
+        for (String option : List.of("couleur-trace", "particules.hauteur-max", "particules.orbite", "trouve.effets.hologramme.hauteur",
+                "trouve.effets.hologramme.ticks", "complet.titre.apparition", "complet.titre.duree", "complet.titre.disparition",
+                "complet.effets.feu-artifice.forme", "complet.effets.feu-artifice.hauteur")) {
+            assertTrue(jar.isSet(option), option);
+            jar.set(option, null);
+        }
+        assertEquals(shown, Collection.read("exemple", jar, "p.{collection}"));
+        assertEquals(1, shown.total());
+        assertEquals(2, shown.items().get(1).steps().size());
     }
 }

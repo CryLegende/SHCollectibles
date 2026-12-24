@@ -129,7 +129,7 @@ indices:
   # Les comptes de zones (%shcollectibles_zone_<zone>%) n'en tiennent pas compte.
   pres-de: 4
   # Zones dont on ne dit rien, une par ligne avec un tiret : un monde de fête, où toutes les têtes sont au même endroit...
-  sauf:
+  sauf: []
   # Le nom d'un lieu, et si le joueur l'a déjà découvert (true ou false), lus par PlaceholderAPI ; {zone} : son identifiant dans
   # zones.yml. Un lieu à découvrir n'est pas nommé. « decouvert » vide : tous le sont.
   nom: "%shcodex_name_{zone}%"
