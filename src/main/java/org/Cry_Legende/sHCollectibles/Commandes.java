@@ -246,8 +246,9 @@ final class Commandes implements TabExecutor {
         }
         int n = c.items().keySet().stream().mapToInt(Integer::intValue).max().orElse(0) + 1;
         String place = b.getWorld().getName() + " " + b.getX() + " " + b.getY() + " " + b.getZ();
-        plugin.edit(sender, c.id(), y -> y.set("collectibles." + n + ".lieu", place));
-        m.send(p, "ajoute", "collection", c.id(), "numero", Integer.toString(n));
+        if (plugin.edit(sender, c.id(), y -> y.set("collectibles." + n + ".lieu", place))) {
+            m.send(p, "ajoute", "collection", c.id(), "numero", Integer.toString(n));
+        }
         return true;
     }
 
@@ -263,8 +264,9 @@ final class Commandes implements TabExecutor {
             m.send(p, "viser");
             return true;
         }
-        plugin.edit(sender, f.collection().id(), y -> y.set("collectibles." + f.item().id(), null));
-        m.send(p, "retire", "collection", f.collection().id(), "numero", Integer.toString(f.item().id()));
+        if (plugin.edit(sender, f.collection().id(), y -> y.set("collectibles." + f.item().id(), null))) {
+            m.send(p, "retire", "collection", f.collection().id(), "numero", Integer.toString(f.item().id()));
+        }
         return true;
     }
 
@@ -281,8 +283,9 @@ final class Commandes implements TabExecutor {
         }
         String path = "collectibles." + item.id() + ".etapes";
         if (what.equalsIgnoreCase("clear")) {
-            plugin.edit(sender, c.id(), y -> y.set(path, null));
-            m.send(p, "etapes-effacees", "collection", c.id(), "numero", number);
+            if (plugin.edit(sender, c.id(), y -> y.set(path, null))) {
+                m.send(p, "etapes-effacees", "collection", c.id(), "numero", number);
+            }
             return true;
         }
         if (!what.equalsIgnoreCase("add")) {
@@ -293,12 +296,14 @@ final class Commandes implements TabExecutor {
             m.send(p, "autre-monde", "monde", item.place().world());
             return true;
         }
-        plugin.edit(sender, c.id(), y -> {
+        boolean added = plugin.edit(sender, c.id(), y -> {
             List<String> steps = new ArrayList<>(y.getStringList(path));
             steps.add(l.getBlockX() + " " + l.getBlockY() + " " + l.getBlockZ());
             y.set(path, steps);
         });
-        m.send(p, "etape-ajoutee", "collection", c.id(), "numero", number, "n", Integer.toString(item.steps().size() + 1));
+        if (added) {
+            m.send(p, "etape-ajoutee", "collection", c.id(), "numero", number, "n", Integer.toString(item.steps().size() + 1));
+        }
         return true;
     }
 
@@ -375,8 +380,7 @@ final class Commandes implements TabExecutor {
 
     private boolean open(CommandSender sender, String id, boolean enabled) {
         Collection c = collection(sender, id);
-        if (c != null) {
-            plugin.edit(sender, c.id(), y -> y.set("actif", enabled));
+        if (c != null && plugin.edit(sender, c.id(), y -> y.set("actif", enabled))) {
             plugin.messages().send(sender, enabled ? "ouverte" : "refermee", "collection", c.id());
         }
         return true;
