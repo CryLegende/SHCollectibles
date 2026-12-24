@@ -183,6 +183,8 @@ public final class SHCollectibles extends JavaPlugin {
     boolean edit(CommandSender sender, String id, Consumer<YamlConfiguration> change) {
         File f = new File(collectionsFolder(), id + ".yml");
         try {
+            // Un fichier déjà invalide empêcherait d'appliquer le changement : refusé avant d'écrire quoi que ce soit
+            readSettings(true);
             YamlConfiguration y = load(f);
             change.accept(y);
             y.options().width(4096);
