@@ -1,6 +1,6 @@
 package org.Cry_Legende.sHCollectibles;
 
-import me.clip.placeholderapi.PlaceholderAPI;
+import org.Cry_Legende.socle.Variables;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -181,7 +181,7 @@ final class Recherche implements Listener {
         Reglages s = plugin.settings();
         Textes m = plugin.messages();
         Set<Integer> found = d.read(c.id());
-        String text = s.indices().write(s.indices().places(c, found, s.zones(), item.place()), line -> PlaceholderAPI.setPlaceholders(p, line), m);
+        String text = s.indices().write(s.indices().places(c, found, s.zones(), item.place()), line -> Variables.remplacer(p, line), m);
         if (text.isEmpty()) {
             return List.of();
         }

@@ -1,8 +1,8 @@
 package org.Cry_Legende.sHCollectibles;
 
-import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
+import org.Cry_Legende.socle.Variables;
 import org.bukkit.Bukkit;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
@@ -77,7 +77,7 @@ final class Effets implements Listener {
         }
         sound(p, a.sound(), p.getLocation());
         for (String raw : a.commands()) {
-            String command = PlaceholderAPI.setPlaceholders(p, Textes.replace(raw, r));
+            String command = Variables.remplacer(p, Textes.replace(raw, r));
             try {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
             } catch (RuntimeException e) {

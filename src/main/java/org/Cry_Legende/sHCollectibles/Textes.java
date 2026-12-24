@@ -1,8 +1,8 @@
 package org.Cry_Legende.sHCollectibles;
 
-import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import org.Cry_Legende.socle.Variables;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -51,7 +51,7 @@ final class Textes {
 
     /** Texte d'une collection pour un joueur : placeholders lus, couleurs & ou § acceptées. */
     static Component forPlayer(Player p, String text, String... replacements) {
-        return component(PlaceholderAPI.setPlaceholders(p, replace(text, replacements)).replace('§', '&'));
+        return component(Variables.remplacer(p, replace(text, replacements)).replace('§', '&'));
     }
 
     static Component component(String text) {
