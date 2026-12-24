@@ -1,6 +1,7 @@
 package org.Cry_Legende.sHCollectibles;
 
 import me.clip.placeholderapi.PlaceholderAPI;
+import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -18,6 +19,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
 
 /** Clic droit sur un collectible, et protection des têtes. */
 final class Recherche implements Listener {
@@ -31,6 +33,7 @@ final class Recherche implements Listener {
     /** Collectibles par monde, puis par case. */
     private volatile Map<String, Map<Long, Found>> places = Map.of();
     private final Set<String> writing = ConcurrentHashMap.newKeySet();
+    private final APayer unpaid = new APayer();
 
     Recherche(SHCollectibles plugin, Effets effets) {
         this.plugin = plugin;
@@ -109,38 +112,49 @@ final class Recherche implements Listener {
     /** Enregistre la trouvaille, puis donne la récompense seulement si la base ne l'avait pas déjà. */
     void take(Player p, Collection c, Collection.Item item) {
         UUID id = p.getUniqueId();
+        String name = p.getName();
         String key = id + "/" + c.id() + "/" + item.id();
         if (!writing.add(key)) {
             return;
         }
-        plugin.joueurs().io("Trouvaille de " + p.getName() + " (" + c.id() + " " + item.id() + ")", () -> {
+        plugin.joueurs().io("Trouvaille de " + name + " (" + c.id() + " " + item.id() + ")", () -> {
             boolean added = false;
             boolean saved = false;
             try {
                 added = plugin.store().add(id, c.id(), item.id());
                 saved = true;
+                if (added) {
+                    unpaid.add(key, () -> plugin.store().remove(id, c.id(), item.id()));
+                }
             } finally {
                 boolean isNew = added;
                 boolean isSaved = saved;
                 plugin.sync(() -> {
                     writing.remove(key);
+                    unpaid.done(key);
+                    // Le joueur du moment : il s'est peut-être reconnecté pendant l'écriture
+                    Player now = Bukkit.getPlayer(id);
                     if (isSaved) {
-                        taken(p, c, item, isNew);
-                    } else if (p.isOnline()) {
-                        plugin.messages().send(p, "erreur");
+                        taken(id, name, now, c, item, isNew);
+                    } else if (now != null) {
+                        plugin.messages().send(now, "erreur");
                     }
                 });
             }
         });
     }
 
-    private void taken(Player p, Collection c, Collection.Item item, boolean isNew) {
-        UUID id = p.getUniqueId();
+    /** Arrêt du plugin, base encore ouverte : les trouvailles et les fins pas encore récompensées sont rendues, elles se referont. */
+    void giveBack() {
+        unpaid.giveBack((key, e) -> plugin.getLogger().log(Level.WARNING, "Trouvaille gardée sans sa récompense : " + key, e));
+    }
+
+    private void taken(UUID id, String name, Player p, Collection c, Collection.Item item, boolean isNew) {
         Donnees d = plugin.joueurs().get(id);
-        if (!p.isOnline() || d == null) {
+        if (p == null || d == null) {
             if (isNew) {
                 // Parti avant la récompense : la trouvaille est rendue, il pourra la refaire
-                plugin.joueurs().io("Trouvaille rendue à " + p.getName(), () -> plugin.store().remove(id, c.id(), item.id()));
+                plugin.joueurs().io("Trouvaille rendue à " + name, () -> plugin.store().remove(id, c.id(), item.id()));
             }
             return;
         }
@@ -153,7 +167,7 @@ final class Recherche implements Listener {
         boolean last = c.hasAll(d.read(c.id())) && d.completed().add(c.id());
         if (last) {
             plugin.joueurs().addCompletion(c.id());
-            plugin.joueurs().io("Collection complète de " + p.getName(), () -> {
+            plugin.joueurs().io("Collection complète de " + name, () -> {
                 plugin.store().complete(id, c.id());
                 rang(p, c);
             });
@@ -201,7 +215,9 @@ final class Recherche implements Listener {
     /** Écrite en base d'abord : la récompense part seulement si elle n'y était pas déjà. */
     private void finDue(Player p, Collection c, Donnees d) {
         UUID id = p.getUniqueId();
-        plugin.joueurs().io("Fin de collection due à " + p.getName() + " (" + c.id() + ")", () -> {
+        String name = p.getName();
+        String key = id + "/" + c.id();
+        plugin.joueurs().io("Fin de collection due à " + name + " (" + c.id() + ")", () -> {
             boolean isNew;
             try {
                 isNew = plugin.store().complete(id, c.id());
@@ -212,21 +228,23 @@ final class Recherche implements Listener {
             if (!isNew) {
                 return;
             }
-            if (!plugin.isEnabled()) {
-                plugin.store().uncomplete(id, c.id()); // arrêt du serveur : plus de récompense à donner maintenant
-                return;
-            }
+            unpaid.add(key, () -> plugin.store().uncomplete(id, c.id()));
             plugin.sync(() -> {
-                if (!p.isOnline()) {
+                unpaid.done(key);
+                // Le joueur du moment : il s'est peut-être reconnecté pendant l'écriture
+                Player now = Bukkit.getPlayer(id);
+                Donnees current = plugin.joueurs().get(id);
+                if (now == null || current == null) {
                     // Parti avant la récompense : il l'aura à sa prochaine connexion
-                    plugin.joueurs().io("Fin de collection rendue à " + p.getName(), () -> plugin.store().uncomplete(id, c.id()));
+                    plugin.joueurs().io("Fin de collection rendue à " + name, () -> plugin.store().uncomplete(id, c.id()));
                     return;
                 }
+                current.completed().add(c.id());
                 plugin.joueurs().addCompletion(c.id());
-                plugin.getLogger().info(p.getName() + " : fin de la collection " + c.id() + " donnée, une tête retirée lui manquait.");
-                plugin.messages().send(p, "fin-due", "couleur", c.color(), "nom", c.coloredName());
-                effets.play(p, c, null, c.complete(), c.total(), List.of());
-                plugin.joueurs().io("Rang de " + p.getName(), () -> rang(p, c));
+                plugin.getLogger().info(name + " : fin de la collection " + c.id() + " donnée, une tête retirée lui manquait.");
+                plugin.messages().send(now, "fin-due", "couleur", c.color(), "nom", c.coloredName());
+                effets.play(now, c, null, c.complete(), c.total(), List.of());
+                plugin.joueurs().io("Rang de " + name, () -> rang(now, c));
             });
         });
     }

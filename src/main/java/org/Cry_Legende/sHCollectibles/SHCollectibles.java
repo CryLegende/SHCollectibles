@@ -126,6 +126,9 @@ public final class SHCollectibles extends JavaPlugin {
         if (joueurs != null) {
             joueurs.close();
         }
+        if (recherche != null) {
+            recherche.giveBack();
+        }
         if (pool != null) {
             pool.close();
         }

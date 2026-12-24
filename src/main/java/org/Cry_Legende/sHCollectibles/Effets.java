@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHCollectibles;
 
+import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
@@ -45,7 +46,6 @@ final class Effets implements Listener {
 
     private final SHCollectibles plugin;
     private final Set<Entity> shown = ConcurrentHashMap.newKeySet();
-    /** Null : vraies entités. */
     /** Envoi par paquets ; null sans lui (classes du serveur introuvables, ou envoi en échec) : de vraies entités. */
     private volatile Paquets paquets;
     /** Entités envoyées par paquets et pas encore retirées : numéro → joueur qui les voit. */
@@ -76,9 +76,14 @@ final class Effets implements Listener {
                     Title.Times.times(ticks(a.fadeIn()), ticks(a.stay()), ticks(a.fadeOut()))));
         }
         sound(p, a.sound(), p.getLocation());
-        for (String command : a.commands()) {
-            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(p,
-                    Textes.replace(command, r)));
+        for (String raw : a.commands()) {
+            String command = PlaceholderAPI.setPlaceholders(p, Textes.replace(raw, r));
+            try {
+                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+            } catch (RuntimeException e) {
+                // La trouvaille est déjà comptée : une commande en échec ne doit pas priver le joueur des suivantes
+                plugin.getLogger().warning("Collection " + c.id() + ", récompense en échec « " + command + " » : " + e.getMessage());
+            }
         }
         Location at = item == null ? null : item.center().location();
         if (at == null) {
