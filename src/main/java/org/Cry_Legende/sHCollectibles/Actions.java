@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHCollectibles;
 
+import org.Cry_Legende.socle.NomsJeu;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Material;

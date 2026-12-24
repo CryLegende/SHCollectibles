@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHCollectibles;
 
+import org.Cry_Legende.socle.NomsJeu;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 
