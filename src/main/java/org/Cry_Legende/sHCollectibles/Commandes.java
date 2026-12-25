@@ -393,7 +393,13 @@ final class Commandes implements TabExecutor {
             for (String id : z.items().keySet()) {
                 m.send(sender, "zone", "zone", id, "total", Integer.toString(z.total(id)));
             }
+            if (z.items().isEmpty()) {
+                m.send(sender, "zone-aucune");
+            }
             return true;
+        }
+        if (z.items().getOrDefault(args[1], List.of()).isEmpty()) {
+            m.send(sender, "zone-vide", "zone", args[1]);
         }
         for (Recherche.Found f : z.items().getOrDefault(args[1], List.of())) {
             m.send(sender, "zone-collectible", "collection", f.collection().id(), "numero", Integer.toString(f.item().id()),
@@ -420,6 +426,9 @@ final class Commandes implements TabExecutor {
             if (r != null && args.length == 2) {
                 check(sender, w, r);
             }
+        }
+        if (plugin.cartes().all().isEmpty()) {
+            m.send(sender, "carte-aucune");
         }
         return true;
     }
