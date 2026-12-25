@@ -145,8 +145,14 @@ final class Effets implements Listener {
                 d.setTransformation(transformation(new Vector3f(), turn, it.size()));
             });
             show(p, e, FIRST + it.rise() + it.fall());
-            glide(p, e, top, turn, it.size() * 2, it.rise(), FIRST);
-            glide(p, e, end, turn, it.size(), it.fall(), FIRST + it.rise());
+            // une courbe de lancer en trois droites : il monte vite, plane un instant au sommet, puis tombe
+            int up = Math.max(1, Math.round(it.rise() * 0.7f)), over = Math.max(1, it.rise() - up + Math.round(it.fall() * 0.35f));
+            int down = Math.max(1, it.rise() + it.fall() - up - over);
+            Vector3f rising = new Vector3f(top.x * 0.7f, top.y * 0.91f, top.z * 0.7f);
+            Vector3f falling = new Vector3f(top).lerp(end, 0.35f).setComponent(1, top.y - 0.1225f * (top.y - end.y));
+            glide(p, e, rising, turn, it.size() * 1.7f, up, FIRST);
+            glide(p, e, falling, turn, it.size() * 1.65f, over, FIRST + up);
+            glide(p, e, end, turn, it.size(), down, FIRST + up + over);
             sound(p, it.sound(), at);
         }, 0L, it.delay());
     }
